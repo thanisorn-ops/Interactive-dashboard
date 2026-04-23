@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KR Dashboard 2026 H1</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&family=Mitr:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent-purple:#8b5cf6;--accent-purple-deep:#6d28d9;
+  --accent-cyan:#06b6d4;--accent-cyan-light:#22d3ee;
+  --accent-pink:#ec4899;--accent-emerald:#10b981;--accent-orange:#fb923c;
+  --glass-bg:rgba(255,255,255,.72);--glass-border:rgba(255,255,255,.55);
+  --soft-shadow:0 10px 30px rgba(139,92,246,.12),0 4px 12px rgba(6,182,212,.08);
+  --soft-shadow-hover:0 18px 40px rgba(139,92,246,.22),0 8px 20px rgba(6,182,212,.14);
+}
+body{
+  font-family:'Kanit','Mitr','Segoe UI',system-ui,sans-serif;
+  color:#1e1b4b;min-height:100vh;letter-spacing:.1px;
+  background:#eef3fb;
+  background-image:
+    radial-gradient(at 8% 12%,rgba(139,92,246,.22) 0,transparent 48%),
+    radial-gradient(at 92% 18%,rgba(34,211,238,.22) 0,transparent 50%),
+    radial-gradient(at 80% 85%,rgba(236,72,153,.18) 0,transparent 48%),
+    radial-gradient(at 15% 88%,rgba(16,185,129,.16) 0,transparent 45%),
+    linear-gradient(135deg,#f5f3ff 0%,#ecfeff 50%,#fdf2f8 100%);
+  background-attachment:fixed;
+}
+@keyframes shimmer-bar{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes float-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,.25)}50%{box-shadow:0 0 0 8px rgba(139,92,246,0)}}
+@keyframes gradient-shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.sidebar{
+  position:fixed;top:0;left:0;width:220px;height:100vh;
+  background:linear-gradient(165deg,#4c1d95 0%,#6d28d9 28%,#7c3aed 55%,#0891b2 100%);
+  background-size:200% 200%;animation:gradient-shift 18s ease infinite;
+  color:#fff;display:flex;flex-direction:column;z-index:100;
+  box-shadow:6px 0 24px rgba(76,29,149,.35);
+  backdrop-filter:blur(12px);
+}
+.sidebar::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(at 20% 10%,rgba(34,211,238,.35) 0,transparent 55%),
+             radial-gradient(at 80% 90%,rgba(236,72,153,.25) 0,transparent 55%);
+  mix-blend-mode:screen;
+}
+.sb-logo{padding:24px 20px 14px;border-bottom:1px solid rgba(255,255,255,.15);position:relative;z-index:1}
+.sb-logo-t{font-size:18px;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,#fff,#e0f2fe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-logo-s{font-size:10.5px;opacity:.75;margin-top:3px;font-weight:400}
+.sb-nav{flex:1;padding:14px 10px;overflow-y:auto;position:relative;z-index:1}
+.nav-it{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;margin:3px 0;
+  cursor:pointer;font-size:13.5px;font-weight:500;border:none;background:transparent;
+  color:rgba(255,255,255,.82);width:100%;text-align:left;border-radius:12px;
+  transition:all .25s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;
+}
+.nav-it::before{
+  content:"";position:absolute;inset:0;border-radius:12px;
+  background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05));
+  opacity:0;transition:opacity .25s;
+}
+.nav-it:hover{color:#fff;transform:translateX(3px)}
+.nav-it:hover::before{opacity:1}
+.nav-it.active{
+  background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
+  color:#fff;font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 4px 14px rgba(139,92,246,.35);
+}
+.nav-it.active .ico{animation:float-pulse 2.2s ease-in-out infinite}
+.nav-it .ico{font-size:18px;width:26px;text-align:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2));transition:transform .3s}
+.nav-it:hover .ico{transform:scale(1.15) rotate(-6deg)}
+.sb-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.15);font-size:10.5px;opacity:.6;position:relative;z-index:1}
+.main{margin-left:220px;min-height:100vh;display:flex;flex-direction:column}
+/* topbar - glassmorphism */
+.topbar{
+  background:rgba(255,255,255,.7);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
+  border-bottom:1px solid rgba(139,92,246,.12);padding:12px 24px;
+  display:flex;align-items:center;gap:12px;flex-wrap:nowrap;
+  box-shadow:0 4px 20px rgba(139,92,246,.08);position:sticky;top:0;z-index:51;
+}
+.ptitle{
+  font-size:17px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(90deg,#6d28d9,#0891b2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.2px;
+}
+/* filter bar - glass */
+.filterbar{
+  background:rgba(248,250,255,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(139,92,246,.1);padding:10px 24px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:53px;z-index:50;
+}
+.filter-grp{display:flex;align-items:center;gap:7px}
+.filter-grp label{font-size:11.5px;font-weight:600;color:#7c3aed;white-space:nowrap;letter-spacing:.2px}
+select{
+  border:1.5px solid rgba(139,92,246,.25);border-radius:12px;padding:6px 12px;
+  font-size:12.5px;font-family:inherit;color:#1e1b4b;
+  background:rgba(255,255,255,.75);cursor:pointer;outline:none;max-width:200px;
+  transition:all .2s;backdrop-filter:blur(8px);
+}
+select:hover{border-color:#8b5cf6;background:rgba(255,255,255,.95)}
+select:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+/* refresh button */
+.refresh-btn{
+  background:linear-gradient(135deg,#8b5cf6,#7c3aed 50%,#06b6d4);background-size:180% 180%;
+  color:#fff;border:none;padding:8px 18px;border-radius:14px;font-size:13px;font-weight:700;font-family:inherit;
+  cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;
+  transition:transform .18s ease,box-shadow .18s ease,background-position .5s ease;
+  box-shadow:0 4px 14px rgba(139,92,246,.4),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.refresh-btn:hover{transform:translateY(-2px);background-position:100% 0;box-shadow:0 8px 20px rgba(139,92,246,.5)}
+.refresh-btn:active{transform:translateY(0) scale(.97)}
+.refresh-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.refresh-bar{
+  display:none;height:3px;
+  background:linear-gradient(90deg,#8b5cf6,#06b6d4,#ec4899,#8b5cf6);background-size:300% 100%;
+  animation:shimmer-bar 1.4s linear infinite;
+  border-radius:3px;position:fixed;top:0;left:220px;right:0;z-index:200;
+  box-shadow:0 2px 10px rgba(139,92,246,.5);
+}
+.last-upd{
+  display:none;font-size:11px;color:#059669;font-weight:600;
+  background:linear-gradient(135deg,#d1fae5,#a7f3d0);
+  padding:4px 12px;border-radius:20px;
+  box-shadow:inset 0 0 0 1px rgba(16,185,129,.25);
+}
+/* toast - friendly */
+.toast{
+  display:none;position:fixed;bottom:28px;right:28px;padding:14px 22px;border-radius:16px;
+  font-size:13.5px;font-weight:600;z-index:999;font-family:inherit;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 10px 40px rgba(139,92,246,.25),inset 0 1px 0 rgba(255,255,255,.4);
+  animation:float-pulse 3s ease-in-out infinite;
+}
+.toast-ok{background:linear-gradient(135deg,rgba(16,185,129,.95),rgba(6,182,212,.95));color:#fff}
+.toast-err{background:linear-gradient(135deg,rgba(236,72,153,.95),rgba(249,115,22,.95));color:#fff}
+/* badges */
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:700;letter-spacing:.2px}
+.b-green{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46;box-shadow:inset 0 0 0 1px rgba(16,185,129,.25)}
+.b-yellow{background:linear-gradient(135deg,#ffedd5,#fed7aa);color:#9a3412;box-shadow:inset 0 0 0 1px rgba(249,115,22,.25)}
+.b-red{background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#9d174d;box-shadow:inset 0 0 0 1px rgba(236,72,153,.25)}
+.b-blue{background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#5b21b6;box-shadow:inset 0 0 0 1px rgba(139,92,246,.25)}
+.content{padding:22px 24px;flex:1;padding-top:18px}
+.tab-ct{display:none}
+.tab-ct.active{display:block;animation:tab-in .35s ease}
+@keyframes tab-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* kpi - floating glass cards */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:20px}
+.kpi-c{
+  background:var(--glass-bg);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  border-radius:20px;padding:18px 20px;
+  box-shadow:var(--soft-shadow);
+  border:1px solid var(--glass-border);border-top:4px solid #8b5cf6;
+  position:relative;overflow:hidden;
+}
+.kpi-c::after{
+  content:"";position:absolute;top:-50%;right:-20%;width:120px;height:120px;
+  background:radial-gradient(circle,rgba(139,92,246,.18),transparent 70%);
+  pointer-events:none;
+}
+.kpi-v{font-size:30px;font-weight:800;color:#4c1d95;letter-spacing:-.5px;line-height:1.1}
+.kpi-l{font-size:11.5px;color:#6b7280;margin-top:5px;font-weight:500;letter-spacing:.2px}
+.cc{
+  background:var(--glass-bg);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  border-radius:20px;padding:20px;box-shadow:var(--soft-shadow);
+  border:1px solid var(--glass-border);
+}
+.cc-t{font-size:13.5px;font-weight:700;color:#4c1d95;margin-bottom:14px;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-bottom:15px}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+.pill{display:inline-block;padding:3px 11px;border-radius:14px;font-size:11px;font-weight:700;letter-spacing:.2px}
+.p-g{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46;box-shadow:inset 0 0 0 1px rgba(16,185,129,.3)}
+.p-y{background:linear-gradient(135deg,#ffedd5,#fed7aa);color:#9a3412;box-shadow:inset 0 0 0 1px rgba(251,146,60,.3)}
+.p-r{background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#9d174d;box-shadow:inset 0 0 0 1px rgba(236,72,153,.3)}
+.pb-wrap{margin-bottom:9px}
+.pb-hd{display:flex;justify-content:space-between;margin-bottom:4px}
+.pb-lbl{font-size:11.5px;color:#1e1b4b;font-weight:500}
+.pb-pct{font-size:11.5px;font-weight:700;min-width:40px;text-align:right;color:#6d28d9}
+/* ── Gamification progress bar (health bar) ── */
+.pb-track{
+  background:rgba(139,92,246,.12);border-radius:999px;height:10px;width:100%;
+  overflow:hidden;position:relative;
+  box-shadow:inset 0 1px 3px rgba(76,29,149,.15),inset 0 0 0 1px rgba(139,92,246,.1);
+}
+.pb-fill{
+  height:100%;border-radius:999px;transition:width .6s cubic-bezier(.4,0,.2,1);
+  position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 10px rgba(139,92,246,.25);
+}
+.pb-fill::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);
+  background-size:200% 100%;
+  animation:shimmer-bar 2.2s linear infinite;
+}
+.fg-g{background:linear-gradient(90deg,#10b981,#34d399,#6ee7b7)}
+.fg-b{background:linear-gradient(90deg,#8b5cf6,#06b6d4,#22d3ee)}
+.fg-y{background:linear-gradient(90deg,#f97316,#fb923c,#fdba74)}
+.fg-r{background:linear-gradient(90deg,#ec4899,#f472b6,#fb7185)}
+.t-wrap{overflow-x:auto;border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-family:inherit}
+thead th{
+  background:linear-gradient(135deg,rgba(237,233,254,.8),rgba(207,250,254,.8));
+  color:#4c1d95;font-weight:700;padding:11px 12px;
+  border-bottom:2px solid rgba(139,92,246,.18);text-align:left;white-space:nowrap;letter-spacing:.2px;
+}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:linear-gradient(90deg,rgba(237,233,254,.35),rgba(207,250,254,.25))}
+tbody td{padding:10px 12px;border-bottom:1px solid rgba(139,92,246,.08);vertical-align:middle}
+.kd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.kd-card{
+  background:var(--glass-bg);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  border-radius:20px;padding:18px;box-shadow:var(--soft-shadow);
+  border:1px solid var(--glass-border);border-top:5px solid #8b5cf6;
+  position:relative;overflow:hidden;
+}
+.kd-card::before{
+  content:"";position:absolute;top:0;right:0;width:100px;height:100px;
+  background:radial-gradient(circle at top right,rgba(139,92,246,.15),transparent 70%);
+  pointer-events:none;
+}
+.kd-card.gt{border-top-color:#10b981}
+.kd-card.gt::before{background:radial-gradient(circle at top right,rgba(16,185,129,.18),transparent 70%)}
+.kd-card.yt{border-top-color:#fb923c}
+.kd-card.yt::before{background:radial-gradient(circle at top right,rgba(251,146,60,.18),transparent 70%)}
+.kd-card.rt{border-top-color:#ec4899}
+.kd-card.rt::before{background:radial-gradient(circle at top right,rgba(236,72,153,.18),transparent 70%)}
+.kd-name{font-size:13.5px;font-weight:700;color:#4c1d95;margin-bottom:8px;line-height:1.5}
+.kd-meta{margin-bottom:11px}
+.kd-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}
+.kd-nb{
+  background:linear-gradient(135deg,rgba(237,233,254,.6),rgba(207,250,254,.4));
+  border-radius:14px;padding:9px 6px;text-align:center;
+  box-shadow:inset 0 0 0 1px rgba(139,92,246,.12);
+}
+.kd-nb-l{font-size:10px;color:#7c3aed;font-weight:600;letter-spacing:.2px}
+.kd-nb-v{font-size:17px;font-weight:800;color:#4c1d95;margin-top:3px;letter-spacing:-.3px}
+.strat-box{
+  background:linear-gradient(135deg,rgba(237,233,254,.55),rgba(207,250,254,.35));
+  border-radius:14px;padding:11px 14px;border-left:4px solid #8b5cf6;
+  box-shadow:inset 0 0 0 1px rgba(139,92,246,.1);
+}
+.strat-t{font-size:10.5px;font-weight:700;color:#7c3aed;margin-bottom:5px;letter-spacing:.3px;text-transform:uppercase}
+.strat-txt{font-size:11.5px;color:#3730a3;line-height:1.65}
+.obj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:16px}
+.obj-card{
+  background:var(--glass-bg);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  border-radius:20px;padding:18px;box-shadow:var(--soft-shadow);
+  border:1px solid var(--glass-border);border-top:5px solid #8b5cf6;
+  position:relative;overflow:hidden;
+}
+.obj-card::before{
+  content:"";position:absolute;top:0;right:0;width:100px;height:100px;
+  background:radial-gradient(circle at top right,rgba(139,92,246,.15),transparent 70%);
+  pointer-events:none;
+}
+.obj-card.gt{border-top-color:#10b981}
+.obj-card.gt::before{background:radial-gradient(circle at top right,rgba(16,185,129,.18),transparent 70%)}
+.obj-card.yt{border-top-color:#fb923c}
+.obj-card.yt::before{background:radial-gradient(circle at top right,rgba(251,146,60,.18),transparent 70%)}
+.obj-card.rt{border-top-color:#ec4899}
+.obj-card.rt::before{background:radial-gradient(circle at top right,rgba(236,72,153,.18),transparent 70%)}
+.obj-title{font-size:13px;font-weight:700;color:#4c1d95;margin-bottom:7px;line-height:1.5}
+.obj-team{margin-bottom:9px}
+.obj-nums{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:11px}
+/* upload */
+.upload-zone{
+  border:2px dashed rgba(139,92,246,.5);border-radius:20px;padding:40px 30px;text-align:center;
+  cursor:pointer;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);
+  transition:all .25s;margin-bottom:18px;
+}
+.upload-zone:hover,.upload-zone.dz-hover{
+  border-color:#7c3aed;background:rgba(237,233,254,.6);
+  transform:translateY(-2px);box-shadow:0 10px 30px rgba(139,92,246,.2);
+}
+.upload-ico{font-size:44px;margin-bottom:12px;filter:drop-shadow(0 4px 10px rgba(139,92,246,.3))}
+.upload-t{font-size:16px;font-weight:700;color:#4c1d95;margin-bottom:6px}
+.upload-s{font-size:12.5px;color:#6b7280}
+.upload-btn{
+  display:inline-block;font-family:inherit;
+  background:linear-gradient(135deg,#8b5cf6,#06b6d4);
+  color:#fff;border:none;padding:10px 26px;border-radius:14px;
+  font-size:13px;font-weight:700;cursor:pointer;margin-top:14px;
+  box-shadow:0 6px 18px rgba(139,92,246,.35);transition:transform .18s,box-shadow .18s;
+}
+.upload-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(139,92,246,.5)}
+.upload-msg{
+  display:none;background:linear-gradient(135deg,rgba(209,250,229,.9),rgba(167,243,208,.85));
+  color:#065f46;border-radius:14px;padding:13px 20px;font-weight:700;font-size:14px;margin-bottom:14px;
+  box-shadow:inset 0 0 0 1px rgba(16,185,129,.3);
+}
+.upload-preview{
+  display:none;background:linear-gradient(135deg,rgba(237,233,254,.85),rgba(207,250,254,.75));
+  color:#4c1d95;border-radius:14px;padding:11px 18px;font-size:13px;margin-bottom:14px;
+  box-shadow:inset 0 0 0 1px rgba(139,92,246,.25);
+}
+.format-box{
+  background:linear-gradient(135deg,rgba(237,233,254,.55),rgba(207,250,254,.4));
+  border-radius:16px;padding:18px 20px;font-size:12.5px;line-height:1.8;
+  box-shadow:inset 0 0 0 1px rgba(139,92,246,.15);
+}
+.format-box h4{color:#4c1d95;font-size:14px;margin-bottom:10px}
+.format-box code{background:rgba(139,92,246,.15);color:#6d28d9;padding:2px 7px;border-radius:6px;font-family:monospace;font-size:12px}
+.ch-wrap{position:relative;height:330px}
+.ch-sm{position:relative;height:260px}
+/* trend analysis */
+.ta-section{margin-bottom:24px}
+.ta-section-hd{
+  display:flex;align-items:center;gap:10px;padding:14px 20px;
+  border-radius:20px 20px 0 0;font-size:15px;font-weight:700;color:#fff;letter-spacing:.3px;
+  box-shadow:0 6px 18px rgba(139,92,246,.18);
+}
+.ta-hd-on{background:linear-gradient(90deg,#059669,#10b981,#22d3ee)}
+.ta-hd-at{background:linear-gradient(90deg,#f97316,#fb923c,#fbbf24)}
+.ta-hd-be{background:linear-gradient(90deg,#be185d,#ec4899,#f472b6)}
+.ta-body{
+  background:var(--glass-bg);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  border-radius:0 0 20px 20px;box-shadow:var(--soft-shadow);overflow:hidden;
+  border:1px solid var(--glass-border);border-top:none;
+}
+.ta-team{border-bottom:1px solid rgba(139,92,246,.1)}
+.ta-team:last-child{border-bottom:none}
+.ta-team-hd{
+  display:flex;align-items:center;gap:10px;padding:12px 18px;
+  background:linear-gradient(90deg,rgba(237,233,254,.5),rgba(207,250,254,.35));
+  font-size:12.5px;font-weight:700;color:#4c1d95;cursor:pointer;transition:background .2s;
+}
+.ta-kr{padding:11px 18px 11px 32px;border-top:1px solid rgba(139,92,246,.06);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;transition:background .2s}
+.ta-kr:hover{background:rgba(237,233,254,.25)}
+.ta-kr-name{font-size:12px;font-weight:600;color:#1e1b4b;line-height:1.5;margin-bottom:5px}
+.ta-kr-prog{display:flex;align-items:center;gap:8px;font-size:11px;color:#6b7280;margin-bottom:5px}
+.ta-kr-trend{font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px}
+.trend-up{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46}
+.trend-flat{background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#5b21b6}
+.trend-down{background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#9d174d}
+.ta-strat{
+  background:linear-gradient(135deg,rgba(237,233,254,.55),rgba(207,250,254,.35));
+  border-radius:12px;padding:9px 12px;font-size:11.5px;color:#3730a3;line-height:1.65;
+  border-left:4px solid #8b5cf6;margin-top:5px;
+}
+.ta-kr-right{text-align:right;min-width:62px}
+.ta-pct{font-size:22px;font-weight:800;color:#4c1d95;letter-spacing:-.3px}
+.ta-pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10.5px;font-weight:700;margin-top:4px}
+
+/* ── Micro-animations ── */
+.cc,.kd-card,.obj-card,.kpi-c,.ta-team{transition:transform .28s cubic-bezier(.4,0,.2,1),box-shadow .28s ease,border-color .28s}
+.cc:hover,.kd-card:hover,.obj-card:hover{transform:translateY(-4px) scale(1.008);box-shadow:var(--soft-shadow-hover)}
+.kpi-c:hover{transform:translateY(-3px) scale(1.015);box-shadow:var(--soft-shadow-hover)}
+.ta-team:hover .ta-team-hd{background:linear-gradient(90deg,rgba(237,233,254,.7),rgba(207,250,254,.5))}
+
+/* ── Dark Mode ── */
+body.dark{
+  color:#e0e7ff;
+  background:#0b0712;
+  background-image:
+    radial-gradient(at 10% 10%,rgba(139,92,246,.35) 0,transparent 45%),
+    radial-gradient(at 90% 20%,rgba(6,182,212,.28) 0,transparent 50%),
+    radial-gradient(at 80% 85%,rgba(236,72,153,.22) 0,transparent 45%),
+    linear-gradient(135deg,#0b0712 0%,#1a0b2e 50%,#081826 100%);
+}
+body.dark{--glass-bg:rgba(30,27,75,.55);--glass-border:rgba(139,92,246,.2);--soft-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(139,92,246,.15);--soft-shadow-hover:0 18px 40px rgba(139,92,246,.35),0 0 0 1px rgba(139,92,246,.3)}
+body.dark .sidebar{background:linear-gradient(165deg,#1a0b2e 0%,#2d0a4e 40%,#164e63 100%)}
+body.dark .topbar{background:rgba(30,27,75,.6);border-color:rgba(139,92,246,.2)}
+body.dark .filterbar{background:rgba(30,27,75,.45);border-color:rgba(139,92,246,.15)}
+body.dark .ptitle{background:linear-gradient(90deg,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text}
+body.dark .filter-grp label{color:#c4b5fd}
+body.dark .cc,body.dark .kpi-c,body.dark .kd-card,body.dark .obj-card,body.dark .ta-body{background:var(--glass-bg);border-color:var(--glass-border)}
+body.dark .kpi-v{color:#e0e7ff}
+body.dark .kpi-l{color:#a5b4fc}
+body.dark .cc-t,body.dark .kd-name,body.dark .obj-title{color:#e0e7ff}
+body.dark select{background:rgba(30,27,75,.7);color:#e0e7ff;border-color:rgba(139,92,246,.35)}
+body.dark table thead th{background:linear-gradient(135deg,rgba(91,33,182,.4),rgba(14,116,144,.3));color:#c4b5fd;border-color:rgba(139,92,246,.25)}
+body.dark tbody tr:hover{background:rgba(91,33,182,.2)}
+body.dark tbody td{border-color:rgba(139,92,246,.12);color:#c7d2fe}
+body.dark .pb-track{background:rgba(139,92,246,.2)}
+body.dark .kd-nb{background:linear-gradient(135deg,rgba(91,33,182,.35),rgba(14,116,144,.25));box-shadow:inset 0 0 0 1px rgba(139,92,246,.25)}
+body.dark .kd-nb-l{color:#a5b4fc}
+body.dark .kd-nb-v{color:#e0e7ff}
+body.dark .strat-box,body.dark .ta-strat{background:linear-gradient(135deg,rgba(91,33,182,.3),rgba(14,116,144,.2));color:#c7d2fe}
+body.dark .strat-txt{color:#c7d2fe}
+body.dark .ta-team{border-color:rgba(139,92,246,.15)}
+body.dark .ta-team-hd{background:linear-gradient(90deg,rgba(91,33,182,.35),rgba(14,116,144,.25));color:#e0e7ff}
+body.dark .ta-kr{border-color:rgba(139,92,246,.1)}
+body.dark .ta-kr:hover{background:rgba(91,33,182,.18)}
+body.dark .ta-kr-name{color:#e0e7ff}
+body.dark .ta-pct{color:#c4b5fd}
+body.dark .heatmap div{color:#e0e7ff}
+body.dark .format-box{background:linear-gradient(135deg,rgba(91,33,182,.3),rgba(14,116,144,.2));color:#c7d2fe}
+body.dark .format-box h4{color:#e0e7ff}
+body.dark .upload-zone{background:rgba(30,27,75,.5);border-color:rgba(139,92,246,.4)}
+body.dark .upload-t{color:#e0e7ff}
+body.dark .upload-s{color:#a5b4fc}
+body.dark .gs-box{background:rgba(30,27,75,.6);border-color:rgba(139,92,246,.25)}
+body.dark .gs-box-s{color:#a5b4fc}
+body.dark .gs-input{background:rgba(30,27,75,.7);color:#e0e7ff;border-color:rgba(139,92,246,.35)}
+body.dark .obj-nums .kd-nb{background:linear-gradient(135deg,rgba(91,33,182,.35),rgba(14,116,144,.25))}
+body.dark .sb-foot{color:#a5b4fc}
+body.dark .last-upd{background:linear-gradient(135deg,rgba(6,95,70,.6),rgba(6,182,212,.4));color:#a7f3d0}
+
+/* dark mode toggle btn */
+.dm-btn{
+  background:rgba(255,255,255,.12);backdrop-filter:blur(8px);
+  border:1.5px solid rgba(255,255,255,.25);color:#4c1d95;
+  padding:6px 11px;border-radius:12px;cursor:pointer;font-size:15px;transition:all .25s;line-height:1;
+}
+.dm-btn:hover{background:rgba(139,92,246,.2);transform:rotate(-12deg) scale(1.08)}
+body.dark .dm-btn{color:#fff;background:rgba(139,92,246,.2);border-color:rgba(255,255,255,.25)}
+
+/* export btn */
+.exp-btn{
+  background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;border:none;
+  padding:8px 16px;border-radius:14px;font-size:12.5px;font-weight:700;font-family:inherit;
+  cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:transform .18s,box-shadow .18s;
+  box-shadow:0 4px 14px rgba(16,185,129,.35),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.exp-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,185,129,.5)}
+.exp-btn:active{transform:scale(.96)}
+.exp-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ============ COMMAND CENTER ============ */
+.cmd-hero{
+  background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 32%,#312e81 62%,#0f172a 100%);
+  background-size:200% 200%;animation:gradient-shift 22s ease infinite;
+  border-radius:24px;padding:26px 30px;color:#f1f5f9;
+  box-shadow:0 20px 50px rgba(15,23,42,.38),0 6px 20px rgba(139,92,246,.32);
+  position:relative;overflow:hidden;margin-bottom:20px;
+  border:1px solid rgba(139,92,246,.3);
+}
+.cmd-hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(at 10% 20%,rgba(139,92,246,.38) 0,transparent 55%),
+    radial-gradient(at 85% 80%,rgba(6,182,212,.32) 0,transparent 55%),
+    radial-gradient(at 55% 50%,rgba(236,72,153,.18) 0,transparent 45%);
+}
+.cmd-hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;
+  background-image:
+    linear-gradient(rgba(139,92,246,.55) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(139,92,246,.55) 1px,transparent 1px);
+  background-size:34px 34px;
+}
+.cmd-hero-inner{position:relative;z-index:1;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.cmd-brand{display:flex;align-items:center;gap:16px;flex:1;min-width:300px}
+.cmd-brand-ico{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(135deg,#8b5cf6,#06b6d4);
+  display:flex;align-items:center;justify-content:center;font-size:30px;
+  box-shadow:0 8px 24px rgba(139,92,246,.55),inset 0 1px 0 rgba(255,255,255,.25);
+  animation:glow-pulse 2.6s ease-in-out infinite;
+}
+.cmd-brand-txt .cmd-tag{
+  font-size:10.5px;font-weight:700;letter-spacing:2px;color:#a5f3fc;
+  text-transform:uppercase;margin-bottom:4px;
+}
+.cmd-brand-txt .cmd-h{
+  font-size:26px;font-weight:900;letter-spacing:-.5px;line-height:1.1;
+  background:linear-gradient(90deg,#fff,#a5f3fc,#c4b5fd);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.cmd-brand-txt .cmd-sub{font-size:12.5px;color:#c7d2fe;margin-top:5px;font-weight:400}
+.cmd-status{display:flex;align-items:center;gap:16px}
+.cmd-pill{
+  background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.45);
+  color:#6ee7b7;padding:7px 14px;border-radius:30px;
+  font-size:11px;font-weight:700;letter-spacing:1.2px;
+  display:inline-flex;align-items:center;gap:8px;text-transform:uppercase;
+}
+.cmd-led{
+  width:8px;height:8px;border-radius:50%;background:#10b981;
+  box-shadow:0 0 0 0 rgba(16,185,129,.7);animation:glow-pulse 1.6s ease-in-out infinite;
+}
+.cmd-clock{
+  font-family:'Kanit','Segoe UI',monospace;font-size:22px;font-weight:700;color:#fff;
+  letter-spacing:1.2px;text-align:right;
+}
+.cmd-clock-date{font-size:10.5px;color:#a5f3fc;letter-spacing:1.5px;font-weight:500;text-transform:uppercase;margin-top:2px;text-align:right}
+
+/* Mega KPI row */
+.cmd-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.cmd-kpi{
+  background:var(--glass-bg);backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid var(--glass-border);border-radius:20px;padding:18px 20px;
+  box-shadow:var(--soft-shadow);position:relative;overflow:hidden;
+  transition:transform .3s,box-shadow .3s;
+}
+.cmd-kpi:hover{transform:translateY(-4px);box-shadow:var(--soft-shadow-hover)}
+.cmd-kpi::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--accent-purple),var(--accent-cyan));
+}
+.cmd-kpi.g::before{background:linear-gradient(90deg,#10b981,#22d3ee)}
+.cmd-kpi.o::before{background:linear-gradient(90deg,#fb923c,#ec4899)}
+.cmd-kpi.r::before{background:linear-gradient(90deg,#ef4444,#ec4899)}
+.cmd-kpi.p::before{background:linear-gradient(90deg,#8b5cf6,#06b6d4)}
+.cmd-kpi-ico{font-size:24px;margin-bottom:6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+.cmd-kpi-v{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1;margin-bottom:3px}
+.cmd-kpi-l{font-size:10.5px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px}
+.cmd-kpi-trend{font-size:11.5px;font-weight:700}
+.cmd-kpi-bar{height:4px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:10px}
+.cmd-kpi-bar-fill{height:100%;border-radius:4px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+
+/* Row 2: Units grid + Priority Brief */
+.cmd-row2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:20px}
+.cmd-panel{
+  background:var(--glass-bg);backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid var(--glass-border);border-radius:20px;padding:18px 20px;
+  box-shadow:var(--soft-shadow);
+}
+.cmd-panel-t{
+  font-size:11.5px;font-weight:800;color:#4c1d95;letter-spacing:1.5px;
+  text-transform:uppercase;margin-bottom:14px;padding-bottom:10px;
+  border-bottom:1px dashed rgba(139,92,246,.22);display:flex;align-items:center;gap:8px;justify-content:space-between;
+}
+.cmd-panel-t .tag{
+  background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;
+  padding:3px 10px;border-radius:10px;font-size:9.5px;letter-spacing:1.2px;font-weight:800;
+}
+.cmd-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.cmd-unit{
+  background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(245,243,255,.82));
+  border:1px solid rgba(139,92,246,.15);border-radius:14px;padding:12px 14px;
+  transition:all .28s cubic-bezier(.4,0,.2,1);cursor:pointer;position:relative;overflow:hidden;
+}
+.cmd-unit::after{
+  content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(139,92,246,.05),transparent);opacity:0;transition:opacity .25s;
+}
+.cmd-unit:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(139,92,246,.2);border-color:rgba(139,92,246,.38)}
+.cmd-unit:hover::after{opacity:1}
+.cmd-unit.g{border-left:3px solid #10b981}
+.cmd-unit.o{border-left:3px solid #fb923c}
+.cmd-unit.r{border-left:3px solid #ec4899}
+.cmd-unit-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.cmd-unit-ico{font-size:18px}
+.cmd-unit-n{font-size:12px;font-weight:700;color:#4c1d95;flex:1}
+.cmd-unit-dot{width:8px;height:8px;border-radius:50%;animation:glow-pulse 2s ease-in-out infinite}
+.cmd-unit-dot.g{background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.6)}
+.cmd-unit-dot.o{background:#fb923c;box-shadow:0 0 0 0 rgba(251,146,60,.6)}
+.cmd-unit-dot.r{background:#ec4899;box-shadow:0 0 0 0 rgba(236,72,153,.6)}
+.cmd-unit-v{font-size:20px;font-weight:900;letter-spacing:-.5px;line-height:1}
+.cmd-unit-meta{font-size:10.5px;color:#6b7280;font-weight:500;margin-top:5px;display:flex;justify-content:space-between}
+.cmd-unit-bar{height:4px;border-radius:4px;background:#f1f5f9;margin-top:8px;overflow:hidden}
+.cmd-unit-bar-fill{height:100%;border-radius:4px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+
+/* Priority brief items */
+.cmd-brief-it{
+  padding:11px 14px;border-radius:12px;margin-bottom:8px;
+  background:linear-gradient(135deg,rgba(245,243,255,.88),rgba(255,255,255,.62));
+  border-left:3px solid var(--accent-purple);position:relative;
+}
+.cmd-brief-it.g{border-left-color:#10b981;background:linear-gradient(135deg,rgba(209,250,229,.55),rgba(255,255,255,.72))}
+.cmd-brief-it.o{border-left-color:#fb923c;background:linear-gradient(135deg,rgba(255,237,213,.55),rgba(255,255,255,.72))}
+.cmd-brief-it.r{border-left-color:#ec4899;background:linear-gradient(135deg,rgba(254,226,226,.45),rgba(255,255,255,.72))}
+.cmd-brief-t{font-size:10px;font-weight:800;color:#6b7280;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:3px}
+.cmd-brief-h{font-size:12.5px;font-weight:700;color:#1e1b4b;line-height:1.4}
+.cmd-brief-s{font-size:11px;color:#4b5563;margin-top:4px;line-height:1.5}
+
+/* Fintech row */
+.cmd-fin{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.cmd-fin-c{
+  background:var(--glass-bg);backdrop-filter:blur(14px);border:1px solid var(--glass-border);
+  border-radius:20px;padding:18px 20px;box-shadow:var(--soft-shadow);
+  display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;
+}
+.cmd-fin-c::before{
+  content:"";position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;
+  opacity:.1;pointer-events:none;
+}
+.cmd-fin-c.p::before{background:radial-gradient(circle,#8b5cf6,transparent 70%)}
+.cmd-fin-c.c::before{background:radial-gradient(circle,#06b6d4,transparent 70%)}
+.cmd-fin-c.k::before{background:radial-gradient(circle,#ec4899,transparent 70%)}
+.cmd-fin-t{font-size:10.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:1.2px;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
+.cmd-fin-v{font-size:28px;font-weight:900;letter-spacing:-.5px;position:relative;z-index:1;line-height:1}
+.cmd-fin-sub{font-size:11.5px;color:#4b5563;position:relative;z-index:1;line-height:1.5}
+.cmd-fin-meter{height:8px;border-radius:8px;background:#eef2ff;overflow:hidden;position:relative;z-index:1;margin-top:4px}
+.cmd-fin-meter-f{height:100%;border-radius:8px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+
+/* Quick jump */
+.cmd-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.cmd-quick-b{
+  background:var(--glass-bg);backdrop-filter:blur(14px);border:1px solid var(--glass-border);
+  border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;
+  transition:all .28s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;gap:12px;
+  box-shadow:var(--soft-shadow);font-family:inherit;
+}
+.cmd-quick-b:hover{transform:translateY(-3px);box-shadow:var(--soft-shadow-hover);border-color:rgba(139,92,246,.38)}
+.cmd-quick-ico{
+  width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(6,182,212,.2));
+  box-shadow:inset 0 0 0 1px rgba(139,92,246,.2);flex-shrink:0;
+}
+.cmd-quick-h{font-size:13px;font-weight:800;color:#4c1d95;margin-bottom:2px}
+.cmd-quick-s{font-size:10.5px;color:#7c3aed;font-weight:500}
+
+/* Footer strip */
+.cmd-foot{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  padding:13px 18px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);
+  border-radius:14px;border:1px solid rgba(139,92,246,.14);
+  font-size:11px;color:#6b7280;font-weight:500;letter-spacing:.5px;
+}
+.cmd-foot b{color:#4c1d95;font-weight:800}
+
+@media(max-width:1100px){
+  .cmd-kpi-grid,.cmd-fin,.cmd-quick{grid-template-columns:repeat(2,1fr)}
+  .cmd-row2{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+<body>
+
+<!-- loading bar (top of page) -->
+<div id="refreshBar" class="refresh-bar"></div>
+
+<!-- toast -->
+<div id="toast" class="toast"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <svg width="154" height="38" viewBox="0 0 154 38" xmlns="http://www.w3.org/2000/svg" style="display:block;margin-bottom:10px;border-radius:4px;overflow:hidden">
+      <rect x="0" y="0" width="77" height="38" fill="#000"/>
+      <rect x="77" y="0" width="77" height="38" fill="#fff"/>
+      <text x="38.5" y="24" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="900" font-size="15" fill="#fff" letter-spacing="1">WOXA</text>
+      <text x="115.5" y="24" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="900" font-size="13" fill="#000" letter-spacing="1">GROUP</text>
+    </svg>
+    <div class="sb-logo-t">KR Dashboard</div>
+    <div class="sb-logo-s">2026 H1 · Woxa group</div>
+  </div>
+  <div class="sb-nav">
+    <button class="nav-it active" onclick="switchTab('cmd',this)"><span class="ico">🛰️</span>Command Center</button>
+    <button class="nav-it" onclick="switchTab('overview',this)"><span class="ico">📊</span>Overview</button>
+    <button class="nav-it" onclick="switchTab('objectives',this)"><span class="ico">🏆</span>Objectives</button>
+    <button class="nav-it" onclick="switchTab('kr-detail',this)"><span class="ico">🎯</span>KR Details</button>
+    <button class="nav-it" onclick="switchTab('trend',this)"><span class="ico">📈</span>Trend Analysis</button>
+    <button class="nav-it" onclick="switchTab('insights',this)"><span class="ico">🧠</span>Insights</button>
+    <button class="nav-it" onclick="switchTab('upload',this)"><span class="ico">📂</span>อัปเดตข้อมูล</button>
+  </div>
+  <div class="sb-foot">Google Sheets · Live</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="ptitle" id="ptitle">🛰️ KR Dashboard – Command Center</div>
+    <span id="lastUpdated" class="last-upd"></span>
+    <button id="refreshBtn" class="refresh-btn" onclick="fetchSheet(true)">🔄 Refresh</button>
+    <button id="exportBtn" class="exp-btn" onclick="exportPNG()" title="Export หน้าปัจจุบันเป็น PNG">📸 Export PNG</button>
+    <button id="dmBtn" class="dm-btn" onclick="toggleDark()" title="สลับ Dark Mode">🌙</button>
+    <span id="overallBadge" class="badge b-blue">Loading…</span>
+    <span id="totalBadge" class="badge b-blue">–</span>
+  </div>
+
+  <!-- sticky filter bar -->
+  <div class="filterbar">
+    <div class="filter-grp">
+      <label>📅 เดือน</label>
+      <select id="fMonth" onchange="applyFilters()">
+        <option value="all">ทั้งหมด</option>
+        <option value="jan">ม.ค.</option>
+        <option value="feb">ก.พ.</option>
+        <option value="mar" selected>มี.ค.</option>
+      </select>
+    </div>
+    <div class="filter-grp">
+      <label>🏢 ทีม</label>
+      <select id="fTeam" onchange="applyFilters('team')">
+        <option value="all">ทุกทีม</option>
+        <option value="Alphora">Alphora</option>
+        <option value="Efficiency">Efficiency</option>
+        <option value="Finance&Accounting">Finance&Accounting</option>
+        <option value="GM">GM</option>
+        <option value="HR">HR</option>
+        <option value="Legal">Legal</option>
+        <option value="Media">Media</option>
+        <option value="Monterya">Monterya</option>
+        <option value="Opshub">Opshub</option>
+        <option value="Trustfinance">Trustfinance</option>
+        <option value="UTS Pay">UTS Pay</option>
+        <option value="Woxalabs">Woxalabs</option>
+        <option value="WxTrade">WxTrade</option>
+      </select>
+    </div>
+    <div class="filter-grp">
+      <label>🚦 สถานะ</label>
+      <select id="fStatus" onchange="applyFilters()">
+        <option value="all">ทั้งหมด</option>
+        <option value="on_track">On Track 🚀</option>
+        <option value="at_risk">At Risk 🚧</option>
+        <option value="behind">Behind 👾</option>
+      </select>
+    </div>
+    <div class="filter-grp">
+      <label>🏆 Objective</label>
+      <select id="fObj" onchange="applyFilters()" style="max-width:280px">
+        <option value="all">ทั้งหมด</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- COMMAND CENTER -->
+    <div class="tab-ct active" id="tab-cmd">
+      <!-- Hero -->
+      <div class="cmd-hero">
+        <div class="cmd-hero-inner">
+          <div class="cmd-brand">
+            <div class="cmd-brand-ico">🛰️</div>
+            <div class="cmd-brand-txt">
+              <div class="cmd-tag">Woxa Group · Fintech Command Center</div>
+              <div class="cmd-h">OKR Mission Control</div>
+              <div class="cmd-sub">ศูนย์บัญชาการภาพรวม 13 หน่วยธุรกิจ · ติดตามสถานะเรียลไทม์ · H1 2026</div>
+            </div>
+          </div>
+          <div class="cmd-status">
+            <span class="cmd-pill"><span class="cmd-led"></span> System Online</span>
+            <div>
+              <div class="cmd-clock" id="cmdClock">--:--:--</div>
+              <div class="cmd-clock-date" id="cmdClockDate">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mega KPIs -->
+      <div class="cmd-kpi-grid" id="cmdKpis"></div>
+
+      <!-- Row 2: Units + Priority Brief -->
+      <div class="cmd-row2">
+        <div class="cmd-panel">
+          <div class="cmd-panel-t"><span>🏢 Business Units Status</span><span class="tag" id="cmdUnitsTag">— ONLINE</span></div>
+          <div class="cmd-units" id="cmdUnits"></div>
+          <div style="margin-top:12px;font-size:10.5px;color:#6b7280;display:flex;gap:16px;flex-wrap:wrap">
+            <span><span class="cmd-unit-dot g" style="display:inline-block;vertical-align:middle;margin-right:5px"></span>On Track</span>
+            <span><span class="cmd-unit-dot o" style="display:inline-block;vertical-align:middle;margin-right:5px"></span>At Risk</span>
+            <span><span class="cmd-unit-dot r" style="display:inline-block;vertical-align:middle;margin-right:5px"></span>Behind</span>
+            <span style="margin-left:auto;color:#7c3aed;font-weight:600">คลิกที่ทีมเพื่อไล่ดู KR ใน Overview</span>
+          </div>
+        </div>
+        <div class="cmd-panel">
+          <div class="cmd-panel-t"><span>📢 Executive Priority Brief</span><span class="tag">LIVE</span></div>
+          <div id="cmdBrief"></div>
+        </div>
+      </div>
+
+      <!-- Fintech operational row -->
+      <div class="cmd-fin" id="cmdFin"></div>
+
+      <!-- Quick jump -->
+      <div class="cmd-quick">
+        <button class="cmd-quick-b" onclick="switchTab('overview',document.querySelectorAll('.nav-it')[1])">
+          <div class="cmd-quick-ico">📊</div>
+          <div><div class="cmd-quick-h">Overview</div><div class="cmd-quick-s">KPI · Heatmap · Table</div></div>
+        </button>
+        <button class="cmd-quick-b" onclick="switchTab('objectives',document.querySelectorAll('.nav-it')[2])">
+          <div class="cmd-quick-ico">🏆</div>
+          <div><div class="cmd-quick-h">Objectives</div><div class="cmd-quick-s">เจาะทุก Objective</div></div>
+        </button>
+        <button class="cmd-quick-b" onclick="switchTab('trend',document.querySelectorAll('.nav-it')[4])">
+          <div class="cmd-quick-ico">📈</div>
+          <div><div class="cmd-quick-h">Trend</div><div class="cmd-quick-s">Delta · Gap vs Pace</div></div>
+        </button>
+        <button class="cmd-quick-b" onclick="switchTab('insights',document.querySelectorAll('.nav-it')[5])">
+          <div class="cmd-quick-ico">🧠</div>
+          <div><div class="cmd-quick-h">Insights</div><div class="cmd-quick-s">Executive Narrative ทุกทีม</div></div>
+        </button>
+      </div>
+
+      <!-- Footer strip -->
+      <div class="cmd-foot">
+        <div>📡 <b>Data Source:</b> Google Sheets · <b>Teams:</b> <span id="cmdStatTeams">13</span> · <b>KRs:</b> <span id="cmdStatKrs">—</span> · <b>Period:</b> 2026 Q1</div>
+        <div>⏱️ Last Sync: <span id="cmdStatSync">—</span></div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="tab-ct" id="tab-overview">
+      <div class="kpi-row">
+        <div class="kpi-c"><div class="kpi-v" id="kTotal">–</div><div class="kpi-l">KRs ทั้งหมด</div></div>
+        <div class="kpi-c" style="border-top-color:#10b981"><div class="kpi-v" id="kOnTrack" style="color:#10b981">–</div><div class="kpi-l">On Track 🚀</div></div>
+        <div class="kpi-c" style="border-top-color:#f59e0b"><div class="kpi-v" id="kAtRisk" style="color:#f59e0b">–</div><div class="kpi-l">At Risk 🚧</div></div>
+        <div class="kpi-c" style="border-top-color:#ef4444"><div class="kpi-v" id="kBehind" style="color:#ef4444">–</div><div class="kpi-l">Behind 👾</div></div>
+        <div class="kpi-c" style="border-top-color:#8b5cf6"><div class="kpi-v" id="kTeams" style="color:#8b5cf6">–</div><div class="kpi-l">Teams ที่มีข้อมูล</div></div>
+      </div>
+      <div class="g2">
+        <div class="cc"><div class="cc-t">📊 Team Progress vs Expected Pace</div><div class="ch-wrap"><canvas id="cBarTeam"></canvas></div></div>
+        <div class="cc"><div class="cc-t">📈 KPI Progress เทียบ Monthly</div><div class="ch-wrap"><canvas id="cMonthlyLine"></canvas></div></div>
+      </div>
+      <div class="g2">
+        <div class="cc"><div class="cc-t">🔥 KR Progress Bars (All)</div><div id="pbContainer" style="max-height:320px;overflow-y:auto"></div></div>
+        <div class="cc"><div class="cc-t">🍩 KR Status Distribution</div><div class="ch-sm"><canvas id="cDonut"></canvas></div><div id="donutLegend"></div></div>
+      </div>
+      <div class="cc" style="margin-bottom:15px"><div class="cc-t">🗺️ Team × Month Heatmap</div><div id="heatmap" style="overflow-x:auto"></div></div>
+      <div class="cc" style="margin-bottom:15px"><div class="cc-t">📋 KR Data Table</div>
+        <div class="t-wrap">
+          <table><thead><tr><th>KR</th><th>Team</th><th>ม.ค.</th><th>ก.พ.</th><th>มี.ค.</th><th>Progress</th><th>Status</th></tr></thead>
+          <tbody id="krtBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- OBJECTIVES -->
+    <div class="tab-ct" id="tab-objectives">
+      <div class="cc" style="margin-bottom:15px">
+        <div class="cc-t">🏆 Objective Achievement Summary</div>
+        <div style="position:relative;height:420px"><canvas id="cObjBar"></canvas></div>
+      </div>
+      <div id="objCards" class="obj-grid"></div>
+    </div>
+
+    <!-- KR DETAIL -->
+    <div class="tab-ct" id="tab-kr-detail">
+      <div id="kdGrid" class="kd-grid"></div>
+    </div>
+
+    <!-- TREND ANALYSIS -->
+    <div class="tab-ct" id="tab-trend">
+      <div class="g2" style="margin-bottom:18px">
+        <div class="cc"><div class="cc-t">📊 Delta ก.พ. → มี.ค.</div><div class="ch-wrap"><canvas id="cDelta"></canvas></div></div>
+        <div class="cc"><div class="cc-t">⚡ Gap vs Expected Pace</div><div class="ch-wrap"><canvas id="cGap"></canvas></div></div>
+      </div>
+      <div id="trendAnalysis"></div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div class="tab-ct" id="tab-insights">
+      <div style="background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(6,182,212,.12));border-radius:20px;padding:18px 22px;margin-bottom:18px;border:1px solid rgba(139,92,246,.18);display:flex;align-items:center;gap:14px">
+        <div style="font-size:34px">🧠</div>
+        <div>
+          <div style="font-weight:800;color:#4c1d95;font-size:15px;margin-bottom:3px">มุมมองวิเคราะห์สำหรับผู้บริหาร</div>
+          <div style="font-size:12.5px;color:#5b21b6">Efficiency Gap · Velocity Tracking · Executive Narrative ทุกทีม — คำนวณอัตโนมัติจากข้อมูลล่าสุด</div>
+        </div>
+      </div>
+      <div class="kpi-row" id="insKpis"></div>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="cc"><div class="cc-t">⚡ Efficiency Gap (Target − Total) — Top Misses</div><div id="insGap"></div></div>
+        <div class="cc"><div class="cc-t">🚀 Velocity Tracking — Month-over-Month Growth</div><div id="insVelo"></div></div>
+      </div>
+      <div class="cc" style="margin-bottom:18px"><div class="cc-t">📝 Executive Narrative — สรุปทุกทีม</div><div id="insNarr"></div></div>
+    </div>
+
+    <!-- UPLOAD (backup CSV) -->
+    <div class="tab-ct" id="tab-upload">
+      <div id="uploadMsg" class="upload-msg"></div>
+
+      <!-- Sheet info banner -->
+      <div style="background:#dbeafe;border:1px solid #93c5fd;border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:14px">
+        <div style="font-size:28px">🔗</div>
+        <div>
+          <div style="font-weight:800;color:#1e40af;font-size:14px;margin-bottom:3px">เชื่อมต่อ Google Sheets แล้ว</div>
+          <div style="font-size:12px;color:#3b82f6">ข้อมูลดึงจาก Google Sheets อัตโนมัติเมื่อเปิดหน้า — กดปุ่ม <strong>🔄 Refresh</strong> ใน topbar เพื่อดึงข้อมูลล่าสุด</div>
+        </div>
+        <button onclick="fetchSheet(true)" style="margin-left:auto;background:#1565c0;color:#fff;border:none;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">🔄 Refresh ตอนนี้</button>
+      </div>
+
+      <div style="font-weight:700;color:#6b8aaa;font-size:12px;margin-bottom:12px;display:flex;align-items:center;gap:8px"><span style="flex:1;height:1px;background:#e8f0fb"></span>หรืออัปโหลดไฟล์ CSV แทน<span style="flex:1;height:1px;background:#e8f0fb"></span></div>
+
+      <div id="uploadPreview" class="upload-preview" style="display:none"></div>
+      <div id="dropZone" class="upload-zone">
+        <div class="upload-ico">📂</div>
+        <div class="upload-t">ลากไฟล์ CSV มาวางที่นี่</div>
+        <div class="upload-s">หรือคลิกเพื่อเลือกไฟล์</div>
+        <div id="uploadFileName" style="margin-top:8px;font-size:12px;color:#94a3b8"></div>
+        <button class="upload-btn">เลือกไฟล์ CSV</button>
+      </div>
+      <input type="file" id="csvInput" accept=".csv" style="display:none">
+
+      <div class="format-box">
+        <h4>📋 รูปแบบไฟล์ CSV ที่รองรับ</h4>
+        <p>คอลัมน์ตามลำดับ: <code>Team</code> · <code>Objective</code> · <code>KR</code> · <code>Month</code> · <code>Tarket</code> · <code>Result</code> · <code>Total</code> · <code>Progress</code></p>
+        <br>
+        <p style="color:#10b981;font-weight:600">✨ อัปโหลดแล้ว dashboard จะอัปเดตให้ทันทีเลยนะ!</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const ALL_KRS=[{"team": "Alphora", "obj": "O1: การเติบโตของสินทรัพย์และ Traffic (Asset & Traffic Growth)", "kr": "GTH + Bobo Organic Traffic โต เฉลี่ย 10% จาก H2/2025 และต้องติด AI Search", "progress": 38.77, "jan": 14.54, "feb": 27.68, "mar": 38.77, "jan_t": 100, "jan_r": 14.54, "jan_total": 14.54, "feb_t": 100, "feb_r": 13.14, "feb_total": 27.68, "mar_t": 100, "mar_r": 11.1, "mar_total": 38.77}, {"team": "Alphora", "obj": "O1: การเติบโตของสินทรัพย์และ Traffic (Asset & Traffic Growth)", "kr": "TFR + TWA Pillar Structure 100% H1/2026", "progress": 43.33, "jan": 26.67, "feb": 31.67, "mar": 43.33, "jan_t": 100, "jan_r": 26.67, "jan_total": 26.67, "feb_t": 100, "feb_r": 5, "feb_total": 31.67, "mar_t": 100, "mar_r": 11.66, "mar_total": 43.33}, {"team": "Alphora", "obj": "O1: การเติบโตของสินทรัพย์และ Traffic (Asset & Traffic Growth)", "kr": "Maintain TFR + TWA Organic Traffic ให้เท่าเดิมกับ H2/2025 (100%)", "progress": 32.41, "jan": 10.9, "feb": 22.57, "mar": 32.41, "jan_t": 100, "jan_r": 10.9, "jan_total": 10.9, "feb_t": 100, "feb_r": 11.67, "feb_total": 22.57, "mar_t": 100, "mar_r": 9.85, "mar_total": 32.41}, {"team": "Alphora", "obj": "O1: การเติบโตของสินทรัพย์และ Traffic (Asset & Traffic Growth)", "kr": "Tieninvest Organic Traffic: 5,000 (+25% จากยอด sum H2/2025)", "progress": 12.54, "jan": 7.08, "feb": 10.94, "mar": 12.54, "jan_t": 5000, "jan_r": 354, "jan_total": 354, "feb_t": 5000, "feb_r": 193, "feb_total": 547, "mar_t": 5000, "mar_r": 80, "mar_total": 627}, {"team": "Alphora", "obj": "O1: การเติบโตของสินทรัพย์และ Traffic (Asset & Traffic Growth)", "kr": "Toshin Organic Traffic: 300 โตจาก H2/2025 689% (OT 38)", "progress": 22.0, "jan": 16.33, "feb": 18.0, "mar": 22.0, "jan_t": 300, "jan_r": 49, "jan_total": 49, "feb_t": 300, "feb_r": 5, "feb_total": 54, "mar_t": 300, "mar_r": 12, "mar_total": 66}, {"team": "Alphora", "obj": "O1: การเติบโตของสินทรัพย์และ Traffic (Asset & Traffic Growth)", "kr": "Mone Organic Traffic : 1,000 โตจาก H2/2025 287% (OT 258)", "progress": 8.6, "jan": 3.2, "feb": 6.5, "mar": 8.6, "jan_t": 1000, "jan_r": 32, "jan_total": 32, "feb_t": 1000, "feb_r": 33, "feb_total": 65, "mar_t": 1000, "mar_r": 21, "mar_total": 86}, {"team": "Alphora", "obj": "O1: การเติบโตของสินทรัพย์และ Traffic (Asset & Traffic Growth)", "kr": "Brokerspecs Organic pages 40% จากบทความทั้งหมด [58 จาก 144]", "progress": 72.92, "jan": 0.0, "feb": 38.79, "mar": 72.92, "jan_t": 40, "jan_r": 0, "jan_total": 0, "feb_t": 40, "feb_r": 15.52, "feb_total": 15.52, "mar_t": 40, "mar_r": 22.92, "mar_total": 29.17}, {"team": "Alphora", "obj": "O1: การเติบโตของสินทรัพย์และ Traffic (Asset & Traffic Growth)", "kr": "Traderforum launch in H1/2026", "progress": 40.56, "jan": 34.15, "feb": 37.06, "mar": 40.56, "jan_t": 100, "jan_r": 34.15, "jan_total": 34.15, "feb_t": 100, "feb_r": 2.91, "feb_total": 37.06, "mar_t": 100, "mar_r": 3.5, "mar_total": 40.56}, {"team": "Alphora", "obj": "O2: ประสิทธิภาพทางธุรกิจ (Business Performance & ROI)", "kr": "Financial ROI: สร้าง \"Value of Awareness\" จากสื่อทั้งหมดในเครือ ให้ได้ 200% ของค่าใช้จ่าย (ภายใน H1 2026)", "progress": 95.21, "jan": 33.97, "feb": 69.67, "mar": 95.21, "jan_t": 200, "jan_r": 67.95, "jan_total": 67.95, "feb_t": 200, "feb_r": 71.4, "feb_total": 139.34, "mar_t": 200, "mar_r": 51.07, "mar_total": 190.42}, {"team": "Alphora", "obj": "O2: ประสิทธิภาพทางธุรกิจ (Business Performance & ROI)", "kr": "Group Support (Awareness): เพิ่มการรับรู้ (Awareness) ให้กับ Trustfinance, UTSPAY, Wxtrade โดยกำหนดตัวเลข ที่ชัดเจนดังนี้\n- UTS Engagement Goal: 4,000 Views/H1/2026\n- TFN Engagement Goal: 5,000 Views/H1/2026\n- WxTrade Search Visibility: 750 Impressions/H1/2026", "progress": 1.97, "jan": 0.0, "feb": 0.0, "mar": 1.97, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 1.97, "mar_total": 1.97}, {"team": "Alphora", "obj": "O2: ประสิทธิภาพทางธุรกิจ (Business Performance & ROI)", "kr": "12% New Revenue of Cost H1/2026 (From Video)", "progress": 18.7, "jan": 6.16, "feb": 13.87, "mar": 18.7, "jan_t": 12, "jan_r": 0.74, "jan_total": 0.74, "feb_t": 12, "feb_r": 0.92, "feb_total": 1.66, "mar_t": 12, "mar_r": 0.58, "mar_total": 2.24}, {"team": "Alphora", "obj": "O3: การวางรากฐานและนวัตกรรม (Foundation & Innovation)", "kr": "Platform: \"Building Alphola Platform Progress\" (MVP) 4 Main Featureให้สำเร็จ 100% (ภายใน H1 2026) เพื่ออนาคตของสื่อที่เปลี่ยนแปลงไป", "progress": 52.5, "jan": 21.56, "feb": 38.75, "mar": 52.5, "jan_t": 100, "jan_r": 21.56, "jan_total": 21.56, "feb_t": 100, "feb_r": 17.19, "feb_total": 38.75, "mar_t": 100, "mar_r": 13.75, "mar_total": 52.5}, {"team": "WxTrade", "obj": "O1:การพัฒนาผลิตภัณฑ์ครบวงจร (Total Solution Development)", "kr": "Core Features : พัฒนาฟีเจอร์หลัก (UI CRM, Responsive, Demo Site, Dark Mode ) + User& role Management  และระบบ (KYC, Risk Management, Payment Service) ที่ยังไม่เรียบร้อยจาก H2 2025 ให้บรรลุเป้าหมาย 100%", "progress": 54.0, "jan": 35.18, "feb": 48.64, "mar": 54.0, "jan_t": 100, "jan_r": 35.18, "jan_total": 35.18, "feb_t": 100, "feb_r": 48.64, "feb_total": 48.64, "mar_t": 100, "mar_r": 54.09, "mar_total": 54}, {"team": "WxTrade", "obj": "O1:การพัฒนาผลิตภัณฑ์ครบวงจร (Total Solution Development)", "kr": "Innovation Features : พัฒนาโมดูล Mobile App: Trading Platform (Flutter) ให้มีความสมบูรณ์อย่างน้อย 50-70%", "progress": 68.0, "jan": 55.56, "feb": 59.13, "mar": 68.0, "jan_t": 100, "jan_r": 55.56, "jan_total": 55.56, "feb_t": 100, "feb_r": 59.13, "feb_total": 59.13, "mar_t": 100, "mar_r": 67.74, "mar_total": 68}, {"team": "WxTrade", "obj": "O1:การพัฒนาผลิตภัณฑ์ครบวงจร (Total Solution Development)", "kr": "Site Readiness: อัปเดตข้อมูลและเนื้อหาบน Wxtrade.com ให้พร้อมสำหรับการขาย 100%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "WxTrade", "obj": "O2:การเปลี่ยนจาก \"Awareness\" สู่ \"Lead\"", "kr": "B2B Campaign : เปิดตัวและดำเนินการแคมเปญ B2B Marketing ที่มุ่งเน้นการหาลูกค้าโดยตรงและสร้าง Marketing Qualified Leads 30% รายการ (SEO , SEM , Event , e-book) เป้าหมายคือ 35 User", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 35, "jan_r": 0, "jan_total": 0, "feb_t": 35, "feb_r": 0, "feb_total": 0, "mar_t": 35, "mar_r": 0, "mar_total": 0}, {"team": "WxTrade", "obj": "O2:การเปลี่ยนจาก \"Awareness\" สู่ \"Lead\"", "kr": "Brand Authority : ยกระดับ Brand Awareness โดยเน้นการรับรู้ที่มากขึ้น 1,000% เทียบ H2 2025\n- 1.LinkedIn (baseline=4,859 impression)", "progress": 14.0, "jan": 3.35, "feb": 5.39, "mar": 14.0, "jan_t": 48590, "jan_r": 1630, "jan_total": 1630, "feb_t": 48590, "feb_r": 2619, "feb_total": 2619, "mar_t": 48590, "mar_r": 2648, "mar_total": 6897}, {"team": "WxTrade", "obj": "O2:การเปลี่ยนจาก \"Awareness\" สู่ \"Lead\"", "kr": "Brand Authority : ยกระดับ Brand Awareness โดยเน้นการรับรู้ที่มากขึ้น 1,000% เทียบ H2 2025\n- 2.Website WxTrade (Web=1,625 users)", "progress": 6.0, "jan": 2.41, "feb": 1.66, "mar": 6.0, "jan_t": 16250, "jan_r": 391, "jan_total": 391, "feb_t": 16250, "feb_r": 269, "feb_total": 269, "mar_t": 16250, "mar_r": 324, "mar_total": 984}, {"team": "WxTrade", "obj": "O2:การเปลี่ยนจาก \"Awareness\" สู่ \"Lead\"", "kr": "สร้างความน่าเชื่อถือจากภายนอก (Off-Page SEO) ไปทำให้ เว็บไซต์ดังๆ ที่น่าเชื่อถือ (Blogs หรือ Influencer) จำนวน 15 เว็บ เขียน \"รีวิว\" หรือ \"แนะนำ\" Wxtrade โดยการรีวิวเหล่านี้ต้องมุ่งเน้นคีย์เวิร์ด (\"White label forex broker\", \"CRM for Broker\", \"Trading platform software , CFD Trading platform \") ***ถ้าให้ดี website เหล่านั้นมี Domain Rating ที่ดี 30-40+", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 15, "jan_r": 0, "jan_total": 0, "feb_t": 15, "feb_r": 0, "feb_total": 0, "mar_t": 15, "mar_r": 0, "mar_total": 0}, {"team": "WxTrade", "obj": "O3ประสิทธิภาพทางการเงิน (Financial Performance)", "kr": "First Customer: ปิดการขายลูกค้า B2B รายแรกให้สำเร็จ 2 ราย (CRM , Back Office)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 2, "jan_r": 0, "jan_total": 0, "feb_t": 2, "feb_r": 0, "feb_total": 0, "mar_t": 2, "mar_r": 0, "mar_total": 0}, {"team": "WxTrade", "obj": "O3ประสิทธิภาพทางการเงิน (Financial Performance)", "kr": "พัฒนาแคมเปญที่มุ่งเน้นการ \"ลงทะเบียนรับ Demo\" (Book a Demo) จำนวน 15 Book a Demo", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 15, "jan_r": 0, "jan_total": 0, "feb_t": 15, "feb_r": 0, "feb_total": 0, "mar_t": 15, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O1 : สร้างโครงสร้าง Trust Infrastructure ที่ “ตรวจสอบได้จริง” และสอดคล้องกฎหมาย", "kr": "อัตราผู้ใช้ที่ยืนยันตัวตน (Verified User Rate) ≥ 35% ของ MAU", "progress": 32.0, "jan": 0.0, "feb": 21.97, "mar": 32.0, "jan_t": 35, "jan_r": 0, "jan_total": 0, "feb_t": 35, "feb_r": 7.69, "feb_total": 7.69, "mar_t": 35, "mar_r": 11.11, "mar_total": 11}, {"team": "Trustfinance", "obj": "O1 : สร้างโครงสร้าง Trust Infrastructure ที่ “ตรวจสอบได้จริง” และสอดคล้องกฎหมาย", "kr": "80% ของบริษัทที่มี Monthly traffic มี TrustScore 2.0 Breakdown + Evidence Hub", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 80, "jan_r": 0, "jan_total": 0, "feb_t": 80, "feb_r": 0, "feb_total": 0, "mar_t": 80, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O1 : สร้างโครงสร้าง Trust Infrastructure ที่ “ตรวจสอบได้จริง” และสอดคล้องกฎหมาย", "kr": "SLA LMP ≤ 48 ชั่วโมง และงานเสร็จตรงเวลา (TTL) ≥ 95% (กลุ่ม Tier A/B)", "progress": 100.0, "jan": 96.84, "feb": 100.0, "mar": 100.0, "jan_t": 95, "jan_r": 92, "jan_total": 92, "feb_t": 95, "feb_r": 100, "feb_total": 96, "mar_t": 95, "mar_r": 100, "mar_total": 97}, {"team": "Trustfinance", "obj": "O1 : สร้างโครงสร้าง Trust Infrastructure ที่ “ตรวจสอบได้จริง” และสอดคล้องกฎหมาย", "kr": "PDPA/GDPR Compliance ครบ 100% สำหรับ core data flows + มี DPA Template พร้อมใช้", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O1 : สร้างโครงสร้าง Trust Infrastructure ที่ “ตรวจสอบได้จริง” และสอดคล้องกฎหมาย", "kr": "Correctiveness / Data Coverage ≥ 92% สำหรับข้อมูลสำคัญ (license/entity/domain/ownership/contact)", "progress": 68.42, "jan": 68.42, "feb": 68.42, "mar": 0.0, "jan_t": 92, "jan_r": 62.95, "jan_total": 62.95, "feb_t": 92, "feb_r": 0, "feb_total": 62.95, "mar_t": 92, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O1 : สร้างโครงสร้าง Trust Infrastructure ที่ “ตรวจสอบได้จริง” และสอดคล้องกฎหมาย", "kr": "จำนวนใบอนุญาตที่ตรวจสอบแล้ว (Verified Licenses) ≥ 300 ใบ และ coverage ของ Tier A/B ≥ 95%", "progress": 22.0, "jan": 22.33, "feb": 22.33, "mar": 22.0, "jan_t": 300, "jan_r": 67, "jan_total": 67, "feb_t": 300, "feb_r": 67, "feb_total": 67, "mar_t": 300, "mar_r": 0, "mar_total": 67}, {"team": "Trustfinance", "obj": "O2 : ยกระดับ Product Excellence ให้ผู้ใช้ “ตัดสินใจได้” ไม่ใช่แค่ใช้งานได้", "kr": "อัตราแปลงจากรีวิวสู่การกระทำ (Review → Action Conversion) ≥ 3.0%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 3, "jan_r": 0, "jan_total": 0, "feb_t": 3, "feb_r": 0, "feb_total": 0, "mar_t": 3, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O2 : ยกระดับ Product Excellence ให้ผู้ใช้ “ตัดสินใจได้” ไม่ใช่แค่ใช้งานได้", "kr": "CSAT ≥ 4.5/5 และ NPS ≥ +35", "progress": 99.0, "jan": 99.11, "feb": 99.11, "mar": 99.0, "jan_t": 4.5, "jan_r": 4.46, "jan_total": 4.46, "feb_t": 4.5, "feb_r": 4.46, "feb_total": 4.46, "mar_t": 4.5, "mar_r": 4, "mar_total": 4}, {"team": "Trustfinance", "obj": "O2 : ยกระดับ Product Excellence ให้ผู้ใช้ “ตัดสินใจได้” ไม่ใช่แค่ใช้งานได้", "kr": "Monthly User Retention ≥ 25%", "progress": 17.0, "jan": 50.0, "feb": 50.0, "mar": 17.0, "jan_t": 25, "jan_r": 12.5, "jan_total": 12.5, "feb_t": 25, "feb_r": 12.5, "feb_total": 12.5, "mar_t": 25, "mar_r": 0, "mar_total": 4}, {"team": "Trustfinance", "obj": "O2 : ยกระดับ Product Excellence ให้ผู้ใช้ “ตัดสินใจได้” ไม่ใช่แค่ใช้งานได้", "kr": "Activated MAU ≥ 80,000 ต่อเดือน", "progress": 57.0, "jan": 0.0, "feb": 50.0, "mar": 57.0, "jan_t": 80000, "jan_r": 0, "jan_total": 0, "feb_t": 80000, "feb_r": 40000, "feb_total": 40000, "mar_t": 80000, "mar_r": 97000, "mar_total": 45667}, {"team": "Trustfinance", "obj": "O2 : ยกระดับ Product Excellence ให้ผู้ใช้ “ตัดสินใจได้” ไม่ใช่แค่ใช้งานได้", "kr": "AI Fetch จากระบบ (Concept) ≥ 1,000,000 calls/เดือน และ success rate ≥ 99.5%", "progress": 24.0, "jan": 0.0, "feb": 27.94, "mar": 24.0, "jan_t": 1000000, "jan_r": 0, "jan_total": 0, "feb_t": 1000000, "feb_r": 279352, "feb_total": 279352, "mar_t": 1000000, "mar_r": 444938, "mar_total": 241430}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "Branded Search Volume โต ≥ +150% YoY", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 150, "jan_r": 0, "jan_total": 0, "feb_t": 150, "feb_r": 0, "feb_total": 0, "mar_t": 150, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "200 คีย์เวิร์ดกลุ่ม Trust-Intent ติด Top 10 และ 50 คีย์เวิร์ดติด Top 3", "progress": 65.0, "jan": 0.0, "feb": 65.0, "mar": 0.0, "jan_t": 200, "jan_r": 0, "jan_total": 0, "feb_t": 200, "feb_r": 130, "feb_total": 130, "mar_t": 200, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "Organic CTR เฉลี่ยของชุดคีย์เวิร์ดหลัก ≥ 6.5%", "progress": 10.77, "jan": 0.0, "feb": 10.77, "mar": 0.0, "jan_t": 6.5, "jan_r": 0, "jan_total": 0, "feb_t": 6.5, "feb_r": 0.7, "feb_total": 0.7, "mar_t": 6.5, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "อย่างน้อย 70% ของหน้า Company Profile ที่เป็น Claimed + Verified ต้องแสดงดาวบน Google Search", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 70, "jan_r": 0, "jan_total": 0, "feb_t": 70, "feb_r": 0, "feb_total": 0, "mar_t": 70, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "คะแนนดาวเฉลี่ยที่แสดงบน Google ≥ 4.2⭐ (นับเฉพาะรีวิวที่เป็น Verified/Effective)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 4.2, "jan_r": 0, "jan_total": 0, "feb_t": 4.2, "feb_r": 0, "feb_total": 0, "mar_t": 4.2, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "หน้าโปรไฟล์ที่มี Trustscore Active  มี Organic CTR สูงกว่าหน้าที่ไม่มี Trustscore Active ≥ 25%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 25, "jan_r": 0, "jan_total": 0, "feb_t": 25, "feb_r": 0, "feb_total": 0, "mar_t": 25, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "จำนวนการถูกอ้างอิงในสื่อ/อุตสาหกรรม ≥ 120 mentions/ปี และ Share of Voice (SOV) ≥ 12%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 12, "jan_r": 0, "jan_total": 0, "feb_t": 12, "feb_r": 0, "feb_total": 0, "mar_t": 12, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "Traffic ที่มาจาก AI Referral ≥ 40,000 sessions/เดือน", "progress": 7.0, "jan": 0.0, "feb": 6.58, "mar": 7.0, "jan_t": 40000, "jan_r": 0, "jan_total": 0, "feb_t": 40000, "feb_r": 2633, "feb_total": 2633, "mar_t": 40000, "mar_r": 2774, "mar_total": 2704}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "Unique Reviewers (MAU) ≥ 15,000 คน/เดือน", "progress": 3.0, "jan": 2.67, "feb": 2.16, "mar": 3.0, "jan_t": 15000, "jan_r": 401, "jan_total": 401, "feb_t": 15000, "feb_r": 247, "feb_total": 324, "mar_t": 15000, "mar_r": 748, "mar_total": 465}, {"team": "Trustfinance", "obj": "O3 : สร้าง Growth Engine แบบทบต้น (SEO + AI + Brand Authority)", "kr": "Effective Reviews ≥ 35,000 รีวิว/เดือน", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 35000, "jan_r": 0, "jan_total": 0, "feb_t": 35000, "feb_r": 0, "feb_total": 0, "mar_t": 35000, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O4 : ทำให้ B2B “เข้ามาใช้งานแล้วคุ้ม” และรู้สึกไม่อยากตกขบวน (B2B Value Delivery)", "kr": "อัตรา Claim → ซื้อ (Purchase Rate) ≥ 18%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 18, "jan_r": 0, "jan_total": 0, "feb_t": 18, "feb_r": 0, "feb_total": 0, "mar_t": 18, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O4 : ทำให้ B2B “เข้ามาใช้งานแล้วคุ้ม” และรู้สึกไม่อยากตกขบวน (B2B Value Delivery)", "kr": "อัตรา Invite → Review Conversion ≥ 22% และ ≥ 35% ของ Effective Reviews มาจาก Invitation Flow", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 22, "jan_r": 0, "jan_total": 0, "feb_t": 22, "feb_r": 0, "feb_total": 0, "mar_t": 22, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O4 : ทำให้ B2B “เข้ามาใช้งานแล้วคุ้ม” และรู้สึกไม่อยากตกขบวน (B2B Value Delivery)", "kr": "สัดส่วน New Industry Profiles ที่ถูก Claim ภายใน 90 วัน ≥ 25%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 25, "jan_r": 0, "jan_total": 0, "feb_t": 25, "feb_r": 0, "feb_total": 0, "mar_t": 25, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O4 : ทำให้ B2B “เข้ามาใช้งานแล้วคุ้ม” และรู้สึกไม่อยากตกขบวน (B2B Value Delivery)", "kr": "≥ 60% ของลูกค้า B2B ที่จ่ายเงิน มีการใช้งาน Trust Assets อย่างน้อย 1 อย่าง/เดือน", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 60, "jan_r": 0, "jan_total": 0, "feb_t": 60, "feb_r": 0, "feb_total": 0, "mar_t": 60, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O4 : ทำให้ B2B “เข้ามาใช้งานแล้วคุ้ม” และรู้สึกไม่อยากตกขบวน (B2B Value Delivery)", "kr": "≥ 30% ของดีลขาย (B2B) ปิดดีลโดยใช้ Trust Report/Evidence เป็นหลักฐานหลัก", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 30, "jan_r": 0, "jan_total": 0, "feb_t": 30, "feb_r": 0, "feb_total": 0, "mar_t": 30, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O4 : ทำให้ B2B “เข้ามาใช้งานแล้วคุ้ม” และรู้สึกไม่อยากตกขบวน (B2B Value Delivery)", "kr": "จำนวนบริษัท Claimed ≥ 12,000 และจำนวนบริษัท Verified/Active LMP ≥ 25", "progress": 0.19, "jan": 0.19, "feb": 0.19, "mar": 0.0, "jan_t": 12000, "jan_r": 23, "jan_total": 23, "feb_t": 12000, "feb_r": 0, "feb_total": 23, "mar_t": 12000, "mar_r": 13, "mar_total": 44}, {"team": "Trustfinance", "obj": "O4 : ทำให้ B2B “เข้ามาใช้งานแล้วคุ้ม” และรู้สึกไม่อยากตกขบวน (B2B Value Delivery)", "kr": "40% ของบริษัทที่ Claim เข้าสู่ Verify/Invite Flow เพื่อเป้าหมาย “ติดดาวบน Google”", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 40, "jan_r": 0, "jan_total": 0, "feb_t": 40, "feb_r": 0, "feb_total": 0, "mar_t": 40, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O5 : ทำให้องค์กรส่งมอบ Trust ได้เสถียร (Organization & Governance)", "kr": "อัตราการรักษาพนักงาน (Employee Retention) ≥ 88%", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 88, "jan_r": 100, "jan_total": 100, "feb_t": 88, "feb_r": 100, "feb_total": 100, "mar_t": 88, "mar_r": 100, "mar_total": 100}, {"team": "Trustfinance", "obj": "O5 : ทำให้องค์กรส่งมอบ Trust ได้เสถียร (Organization & Governance)", "kr": "สัดส่วน PIP ≤ 8% (rolling 12 months)", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 8, "jan_r": 0, "jan_total": 0, "feb_t": 8, "feb_r": 0, "feb_total": 0, "mar_t": 8, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O5 : ทำให้องค์กรส่งมอบ Trust ได้เสถียร (Organization & Governance)", "kr": "Zero Critical Trust Incident ตลอดปี (data/score/compliance/security)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 1, "jan_r": 0, "jan_total": 0, "feb_t": 1, "feb_r": 0, "feb_total": 0, "mar_t": 1, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O5 : ทำให้องค์กรส่งมอบ Trust ได้เสถียร (Organization & Governance)", "kr": "100% ของตรรกะ/กระบวนการ TrustScore มี Owner + Documentation + Change Control", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O6 : ยืนยันโมเดลรายได้ด้วย “คุณภาพรายได้” (Revenue)", "kr": "อัตราส่วน MRR/Opex = 50% ภายใน Q4/2026", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 50, "jan_r": 0, "jan_total": 0, "feb_t": 50, "feb_r": 0, "feb_total": 0, "mar_t": 50, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O6 : ยืนยันโมเดลรายได้ด้วย “คุณภาพรายได้” (Revenue)", "kr": "สัดส่วนรายได้จาก Trust-based Products ≥ 75% ของรายได้รวม", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 75, "jan_r": 0, "jan_total": 0, "feb_t": 75, "feb_r": 0, "feb_total": 0, "mar_t": 75, "mar_r": 0, "mar_total": 0}, {"team": "Trustfinance", "obj": "O6 : ยืนยันโมเดลรายได้ด้วย “คุณภาพรายได้” (Revenue)", "kr": "รายได้เฉลี่ยต่อ B2B ที่จ่ายเงิน (ARPA) ≥ 120,000 บาท/เดือน", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 120000, "jan_r": 0, "jan_total": 0, "feb_t": 120000, "feb_r": 0, "feb_total": 0, "mar_t": 120000, "mar_r": 0, "mar_total": 0}, {"team": "UTS Pay", "obj": "O1:สร้างคุณค่าใหม่เพื่อเสริมธุรกิจหลัก\" (Build New Value to Solidify the Core - Brokers)", "kr": "พัฒนาและเปิดตัวโมดูล Company Review & Landing Pages เพื่อสร้างคุณค่าใหม่ (New Value) ให้กับพันธมิตร", "progress": 71.0, "jan": 14.2, "feb": 51.5, "mar": 71.0, "jan_t": 100, "jan_r": 14.2, "jan_total": 14.2, "feb_t": 100, "feb_r": 51.5, "feb_total": 51.5, "mar_t": 100, "mar_r": 71.2, "mar_total": 71}, {"team": "UTS Pay", "obj": "O1:สร้างคุณค่าใหม่เพื่อเสริมธุรกิจหลัก\" (Build New Value to Solidify the Core - Brokers)", "kr": "ใช้โมดูลใหม่ Company review (ที่เพิ่งสร้าง) และ Traffic (Top 10 SEO) เป็นอำนาจต่อรอง", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "UTS Pay", "obj": "O1:สร้างคุณค่าใหม่เพื่อเสริมธุรกิจหลัก\" (Build New Value to Solidify the Core - Brokers)", "kr": "เพิ่ม Commission Margin เฉลี่ยจาก \"Brokers\" ขึ้น 10%\nหรือการเพิ่้มค่าการตลาดจากฝั่งโบรคเกอร์ ต่อจาก ภารกิจ H2 2025 เป็นโบรกใหม่หรือเก่าก็ได้", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 5, "jan_r": 0, "jan_total": 0, "feb_t": 5, "feb_r": 0, "feb_total": 0, "mar_t": 5, "mar_r": 0, "mar_total": 0}, {"team": "UTS Pay", "obj": "O1:สร้างคุณค่าใหม่เพื่อเสริมธุรกิจหลัก\" (Build New Value to Solidify the Core - Brokers)", "kr": "เพิ่มจำนวน บัญชีลูกค้าใหม่ที่มีการ Cashback คืน ให้ได้ 1,400 บัญชี \nโดยเน้นการกระตุ้น (Activate) Traffic ที่ได้มาจาก 9 ประเทศ ตลาดใหม่", "progress": 1.0, "jan": 0.79, "feb": 0.86, "mar": 1.0, "jan_t": 1400, "jan_r": 11, "jan_total": 11, "feb_t": 1400, "feb_r": 1, "feb_total": 12, "mar_t": 1400, "mar_r": 5, "mar_total": 17}, {"team": "UTS Pay", "obj": "O1:สร้างคุณค่าใหม่เพื่อเสริมธุรกิจหลัก\" (Build New Value to Solidify the Core - Brokers)", "kr": "เปลี่ยนลูกค้าจาก Cashback เจ้าอื่นเช่นๆ CBFX เปลี่ยนย้ายค่ายมาใช้ UTSPAY 600 คน \n(สามารถ รวมกับ บัญชีลูกค้าใหม่ที่มีการ Cashback คืน ให้ได้ 2,000 บัญชี) ของหัวข้อก่อนหน้า ได้", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 600, "jan_r": 0, "jan_total": 0, "feb_t": 600, "feb_r": 0, "feb_total": 0, "mar_t": 600, "mar_r": 0, "mar_total": 0}, {"team": "UTS Pay", "obj": "O2:ขยายคุณค่าสู่ธุรกิจใหม่ (Expand Value to New Verticals)", "kr": "เปิดตัวบริการ Cashback ใน 3 อุตสาหกรรมใหม่ (Wire Transfer , Stock Broker , Exchange Broker) \nโดยเชื่อมต่อระบบและมีพันธมิตร (Partner) รายแรกอย่างน้อยอุตสาหกรรมละ 1 ราย", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 3, "jan_r": 0, "jan_total": 0, "feb_t": 3, "feb_r": 0, "feb_total": 0, "mar_t": 3, "mar_r": 0, "mar_total": 0}, {"team": "UTS Pay", "obj": "O3:ประสิทธิภาพทางการเงิน (Financial Performance)", "kr": "กำไรสุทธิ (Net Profit): สร้างกำไรสุทธิ (เป้าหมาย 19-23 ล้านบาท) ภายใน 6 เดือน H1 2026", "progress": 65.0, "jan": 24.57, "feb": 45.79, "mar": 65.0, "jan_t": 19000000, "jan_r": 4668984.73, "jan_total": 4668984.73, "feb_t": 19000000, "feb_r": 4031996.79, "feb_total": 8700982, "mar_t": 19000000, "mar_r": 3632082, "mar_total": 12333064}, {"team": "Monterya", "obj": "Complete game balance", "kr": "Core Feature Success Rate", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 70, "jan_r": 0, "jan_total": 0, "feb_t": 70, "feb_r": 0, "feb_total": 0, "mar_t": 70, "mar_r": 0, "mar_total": 0}, {"team": "Monterya", "obj": "Complete game balance", "kr": "Design Accuracy", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "Monterya", "obj": "Complete game visual", "kr": "Complete Game Level", "progress": 17.93, "jan": 37.22, "feb": 74.67, "mar": 17.93, "jan_t": 18, "jan_r": 6.7, "jan_total": 6.7, "feb_t": 18, "feb_r": 13.44, "feb_total": 13.44, "mar_t": 18, "mar_r": 17.93, "mar_total": 17.93}, {"team": "Monterya", "obj": "Complete game visual", "kr": "Complete Game Character", "progress": 25.83, "jan": 13.8, "feb": 25.29, "mar": 25.83, "jan_t": 70, "jan_r": 9.66, "jan_total": 9.66, "feb_t": 70, "feb_r": 17.7, "feb_total": 17.7, "mar_t": 70, "mar_r": 25.83, "mar_total": 25.83}, {"team": "Monterya", "obj": "Additional Game & Market Feature", "kr": "Feature Completion", "progress": 10.52, "jan": 0.86, "feb": 6.0, "mar": 10.52, "jan_t": 100, "jan_r": 0.86, "jan_total": 0.86, "feb_t": 100, "feb_r": 6, "feb_total": 6, "mar_t": 100, "mar_r": 10.52, "mar_total": 10.52}, {"team": "Monterya", "obj": "Additional Game & Market Feature", "kr": "Feature Conversion", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 70, "jan_r": 0, "jan_total": 0, "feb_t": 70, "feb_r": 0, "feb_total": 0, "mar_t": 70, "mar_r": 0, "mar_total": 0}, {"team": "Monterya", "obj": "Game Performance", "kr": "Performance Improvement", "progress": 10.94, "jan": 0.0, "feb": 3.75, "mar": 10.94, "jan_t": 80, "jan_r": 0, "jan_total": 0, "feb_t": 80, "feb_r": 3, "feb_total": 3, "mar_t": 80, "mar_r": 8.75, "mar_total": 8.75}, {"team": "Monterya", "obj": "Game Performance", "kr": "Game Stability", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 50, "jan_r": 0, "jan_total": 0, "feb_t": 50, "feb_r": 0, "feb_total": 0, "mar_t": 50, "mar_r": 0, "mar_total": 0}, {"team": "Monterya", "obj": "Game Performance", "kr": "Platform Coverage", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "Monterya", "obj": "Player Experiance Improvement", "kr": "Player Progression Rate", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 50, "jan_r": 0, "jan_total": 0, "feb_t": 50, "feb_r": 0, "feb_total": 0, "mar_t": 50, "mar_r": 0, "mar_total": 0}, {"team": "Monterya", "obj": "Player Experiance Improvement", "kr": "Game Play Quality", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 80, "jan_r": 0, "jan_total": 0, "feb_t": 80, "feb_r": 0, "feb_total": 0, "mar_t": 80, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O1 :Attract & First Experience   |   ดึงดูด สรรหา และสร้างประสบการณ์ที่ดีตั้งแต่วันแรก", "kr": "คะแนน Candidate Satisfaction Score (CSAT) ตลอดกระบวนการสรรหา ไม่ต่ำกว่า 90% เพื่อสะท้อนว่าผู้สมัครสัมผัสได้ถึงวิถีของ IUX ตั้งแต่ยังไม่ได้เริ่มงาน", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 90, "jan_r": 0, "jan_total": 0, "feb_t": 90, "feb_r": 0, "feb_total": 0, "mar_t": 90, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O1 :Attract & First Experience   |   ดึงดูด สรรหา และสร้างประสบการณ์ที่ดีตั้งแต่วันแรก", "kr": "ลดอัตรา Early Turnover (ลาออกภายใน 119 วัน) ให้เหลือต่ำกว่า 5% เพื่อยืนยันว่าการคัดเลือกสามารถหาคนที่ 'อยู่รอดและเติบโต' ในสภาพแวดล้อมของบริษัทได้จริง", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 5, "jan_r": 0, "jan_total": 0, "feb_t": 5, "feb_r": 0, "feb_total": 0, "mar_t": 5, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O1 :Attract & First Experience   |   ดึงดูด สรรหา และสร้างประสบการณ์ที่ดีตั้งแต่วันแรก", "kr": "ลดอัตรา Early Turnover (ลาออกภายใน 90 วัน) ให้เหลือต่ำกว่า 5% เพื่อยืนยันว่าการคัดเลือกสามารถหาคนที่ 'อยู่รอดและเติบโต' ในสภาพแวดล้อมของบริษัทได้จริง", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 5, "jan_r": 0, "jan_total": 0, "feb_t": 5, "feb_r": 0, "feb_total": 0, "mar_t": 5, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O1 :Attract & First Experience   |   ดึงดูด สรรหา และสร้างประสบการณ์ที่ดีตั้งแต่วันแรก", "kr": "คะแนน Employee Satisfaction (eNPS) ในช่วง Probation สูงกว่า 85% เพื่อยืนยันว่าพนักงานสัมผัสถึงวัฒนธรรมองค์กรได้อย่างชัดเจน", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 85, "jan_r": 0, "jan_total": 0, "feb_t": 85, "feb_r": 0, "feb_total": 0, "mar_t": 85, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O1 :Attract & First Experience   |   ดึงดูด สรรหา และสร้างประสบการณ์ที่ดีตั้งแต่วันแรก", "kr": "พนักงานใหม่ (100%) ทุกคนมี Individual Development Plan (IDP) ที่สอดคล้องกับเป้าหมายทีมภายใน 30 วันแรก เพื่อสร้างความรู้สึกมีเป้าหมาย (Meaningful Growth)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "พนักงานมากกว่า 80% รายงานว่ามี 'Mental Energy' (พลังงานทางใจ) อยู่ในระดับสูงเพียงพอที่จะนำเสนอไอเดียใหม่ๆ ผ่านการทำ QWL Survey รายไตรมาส", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 80, "jan_r": 0, "jan_total": 0, "feb_t": 80, "feb_r": 0, "feb_total": 0, "mar_t": 80, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "พนักงาน 50% มี Personalized Learning Path ที่สอดคล้องกับทักษะแห่งอนาคตของ FinTech (เช่น AI, Data Analytics, Agile) ภายใน H1", "progress": 0.0, "jan": 0.0, "feb": 0, "mar": 0, "jan_t": 50, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "พนักงาน 50% มี Personalized Learning Path ที่สอดคล้องกับทักษะแห่งอนาคตของ FinTech (เช่น AI, Data Analytics, Agile) ภายใน H2", "progress": 0, "jan": 0, "feb": 0.0, "mar": 0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 50, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "พนักงาน 50% มี Personalized Learning Path ที่สอดคล้องกับทักษะแห่งอนาคตของ FinTech (เช่น AI, Data Analytics, Agile) ภายใน H3", "progress": 0, "jan": 0, "feb": 0, "mar": 0.0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 50, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "พนักงาน 50% มี Personalized Learning Path ที่สอดคล้องกับทักษะแห่งอนาคตของ FinTech (เช่น AI, Data Analytics, Agile) ภายใน H4", "progress": 0, "jan": 0, "feb": 0, "mar": 0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "พนักงาน 50% มี Personalized Learning Path ที่สอดคล้องกับทักษะแห่งอนาคตของ FinTech (เช่น AI, Data Analytics, Agile) ภายใน H5", "progress": 0, "jan": 0, "feb": 0, "mar": 0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "พนักงาน 50% มี Personalized Learning Path ที่สอดคล้องกับทักษะแห่งอนาคตของ FinTech (เช่น AI, Data Analytics, Agile) ภายใน H6", "progress": 0, "jan": 0, "feb": 0, "mar": 0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "คะแนนความพึงพอใจต่อ 'Growth Experience' จากพนักงานสูงกว่า 4.5/5.0 โดยพนักงานรู้สึกว่าองค์กรเป็นพื้นที่แห่งการพัฒนาตนเอง", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 5, "jan_r": 0, "jan_total": 0, "feb_t": 5, "feb_r": 0, "feb_total": 0, "mar_t": 5, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "สร้างระบบ 'Knowledge Sharing Culture' โดยมีจำนวนชั่วโมงการแบ่งปันความรู้ระหว่างทีม (Cross-team sharing) ไม่น้อยกว่า 1 ครั้งต่อ 2 เดือน", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O2 :Grow, Well-being & Culture   |   พัฒนาคน ดูแลสุขภาพใจ และสร้างวัฒนธรรมองค์กรที่แข็งแกร่ง", "kr": "Zero Unresolved Internal Conflict — ไม่มีเรื่องร้องเรียนที่ค้างเกิน 2 สัปดาห์ (Employee Relations Case Management)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O3 :HR Operations & Compliance   |   ความถูกต้อง รวดเร็ว ครบถ้วน และไม่มีกรณี lapse ทางกฎหมาย", "kr": "HR Document และ Operation ทุกประเภท (หนังสือรับรอง, สลิปเงินเดือน,ประกัน, EAP, สุขภาพ ฯลฯ) ออกได้ตาม SLA โดยมี Completion Rate & Accuracy 100%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O3 :HR Operations & Compliance   |   ความถูกต้อง รวดเร็ว ครบถ้วน และไม่มีกรณี lapse ทางกฎหมาย", "kr": "Visa และ Work Permit ของพนักงานต่างชาติทุกคนถูก renew และ submit ก่อน expiry date อย่างน้อย 30 วัน โดยไม่มีกรณี lapse แม้แต่รายเดียว", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O3 :HR Operations & Compliance   |   ความถูกต้อง รวดเร็ว ครบถ้วน และไม่มีกรณี lapse ทางกฎหมาย", "kr": "ผ่าน Compliance Audit 100% กับหน่วยงานรัฐบาล (กรมแรงงาน, ประกันสังคม ฯลฯ)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "100% ของข้อมูลการสรรหาถูกบันทึกและวิเคราะห์ผ่าน Applicant Tracking System (ATS) เพื่อนำมาใช้คาดการณ์แหล่งที่มาของ Talent ที่มีคุณภาพที่สุด (Data-Driven Sourcing)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "ระบบ Digital Onboarding Platform มีอัตราการใช้งาน (Adoption Rate) 90% โดยมีคะแนนความพึงพอใจต่อความง่ายในการใช้งาน (User Experience) ไม่ต่ำกว่า 4.5/5.0", "progress": 0.0, "jan": 0.0, "feb": 0, "mar": 0, "jan_t": 4.5, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "ระบบ Digital Onboarding Platform มีอัตราการใช้งาน (Adoption Rate) 90% โดยมีคะแนนความพึงพอใจต่อความง่ายในการใช้งาน (User Experience) ไม่ต่ำกว่า 4.5/5.1", "progress": 0, "jan": 0, "feb": 0.0, "mar": 0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 4.5, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "ระบบ Digital Onboarding Platform มีอัตราการใช้งาน (Adoption Rate) 90% โดยมีคะแนนความพึงพอใจต่อความง่ายในการใช้งาน (User Experience) ไม่ต่ำกว่า 4.5/5.2", "progress": 0, "jan": 0, "feb": 0, "mar": 0.0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 4.5, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "ระบบ Digital Onboarding Platform มีอัตราการใช้งาน (Adoption Rate) 90% โดยมีคะแนนความพึงพอใจต่อความง่ายในการใช้งาน (User Experience) ไม่ต่ำกว่า 4.5/5.3", "progress": 0, "jan": 0, "feb": 0, "mar": 0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "ระบบ Digital Onboarding Platform มีอัตราการใช้งาน (Adoption Rate) 90% โดยมีคะแนนความพึงพอใจต่อความง่ายในการใช้งาน (User Experience) ไม่ต่ำกว่า 4.5/5.4", "progress": 0, "jan": 0, "feb": 0, "mar": 0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "ระบบ Digital Onboarding Platform มีอัตราการใช้งาน (Adoption Rate) 90% โดยมีคะแนนความพึงพอใจต่อความง่ายในการใช้งาน (User Experience) ไม่ต่ำกว่า 4.5/5.5", "progress": 0, "jan": 0, "feb": 0, "mar": 0, "jan_t": 0, "jan_r": 0, "jan_total": 0, "feb_t": 0, "feb_r": 0, "feb_total": 0, "mar_t": 0, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "ลดเวลาที่ใช้ในกระบวนการ HR Operations (เช่น การลางาน, การเบิกจ่าย, การทำสัญญา) มีอัตราการใช้งาน (Adoption Rate) 90% ผ่านการทำ Automation และ Self-service Platforms", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 90, "jan_r": 0, "jan_total": 0, "feb_t": 90, "feb_r": 0, "feb_total": 0, "mar_t": 90, "mar_r": 0, "mar_total": 0}, {"team": "HR", "obj": "O4 :Digital & Data Excellence   |   ยกระดับ HR ด้วย technology, automation และ data insight", "kr": "อัตราความถูกต้องของข้อมูลพนักงาน (Data Accuracy) เพิ่มขึ้นเป็น 100% จากการใช้ระบบบันทึกข้อมูลแบบรวมศูนย์ (Single Source of Truth) เพื่อลดเวลาในการตรวจสอบและแก้ไขงานซ้ำซ้อน", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "Finance&Accounting", "obj": "Accuracy", "kr": "97% Accuracy rate ของการตรวจสอบและรายงานทางบัญชีที่ผู้บริหารกำหนด/รับได้", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 97, "jan_r": 99.97, "jan_total": 99.97, "feb_t": 97, "feb_r": 99.34, "feb_total": 99.66, "mar_t": 97, "mar_r": 99.88, "mar_total": 99.73}, {"team": "Finance&Accounting", "obj": "Error จำนวนเงิน", "kr": "มูลค่าความผิดพลาดในแต่ละ Function team ถูกต้อง/ผิดพลาด ที่ผู้บริหารกำหนด/รับได้ ไม่เกิน 0.1% ของรายได้", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 0.1, "jan_r": 0, "jan_total": 0, "feb_t": 0.1, "feb_r": 0, "feb_total": 0, "mar_t": 0.1, "mar_r": 0, "mar_total": 0}, {"team": "Finance&Accounting", "obj": "Error Data", "kr": "รักษาอัตราข้อผิดพลาดของข้อมูล (Error Rate) ให้ไม่ต่ำกว่า 98% ตามที่ผู้บริหารรับได้", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 98, "jan_r": 99.96, "jan_total": 99.96, "feb_t": 98, "feb_r": 99.6, "feb_total": 99.6, "mar_t": 98, "mar_r": 99.85, "mar_total": 99.8}, {"team": "Finance&Accounting", "obj": "On-time", "kr": "Check Process before due date for CEO ก่อนชำระ 2 วันทำการ (ไม่นับวันหยุด) รวมวันที่ชำระ", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 95, "jan_r": 100, "jan_total": 100, "feb_t": 95, "feb_r": 100, "feb_total": 100, "mar_t": 95, "mar_r": 99.5, "mar_total": 99.83}, {"team": "Finance&Accounting", "obj": "Satisfaction and Complaint", "kr": "CEO Satisfactions ของผู้บริหาร และการบริหารงานได้อย่างมีประสิทธิภาพ", "progress": 89.0, "jan": 55.56, "feb": 55.56, "mar": 89.0, "jan_t": 90, "jan_r": 50, "jan_total": 50, "feb_t": 90, "feb_r": 50, "feb_total": 50, "mar_t": 90, "mar_r": 50, "mar_total": 79.83}, {"team": "Legal", "obj": "OKR 1: Strategic & Financial Risk (ความเสี่ยงเชิงกลยุทธ์และการเงิน)", "kr": "ข้อพิพาทที่เกิดขึ้นไม่เกิน 30 ล้านบาท ทั้งปี", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 30000000, "jan_r": 0, "jan_total": 0, "feb_t": 30000000, "feb_r": 0, "feb_total": 0, "mar_t": 30000000, "mar_r": 0, "mar_total": 0}, {"team": "Legal", "obj": "OKR 1: Strategic & Financial Risk (ความเสี่ยงเชิงกลยุทธ์และการเงิน)", "kr": "ข้อพิพาทที่เกิดขึ้นไม่เกินอัตราส่วน 1 ใน 3 ของมูลค่า M&A (บาท)", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 33, "jan_r": 0, "jan_total": 0, "feb_t": 33, "feb_r": 0, "feb_total": 0, "mar_t": 33, "mar_r": 0, "mar_total": 0}, {"team": "Legal", "obj": "OKR 2: Litigation & Process Management (การจัดการคดีและกระบวนการ)", "kr": "จำนวนข้อพิพาทที่เกิดขึ้นไม่เกิน 3 ครั้ง/Half (หรือไม่เกิน 6 ครั้ง/ปี)", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 3, "jan_r": 0, "jan_total": 0, "feb_t": 3, "feb_r": 0, "feb_total": 0, "mar_t": 3, "mar_r": 0, "mar_total": 0}, {"team": "Legal", "obj": "OKR 2: Litigation & Process Management (การจัดการคดีและกระบวนการ)", "kr": "จำนวนการยื่นฟ้อง 100%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "Legal", "obj": "OKR 2: Litigation & Process Management (การจัดการคดีและกระบวนการ)", "kr": "มูลค่าจากการฟ้องร้อง สามารถ recover เงินคืนได้ 70 % จากมูลค่าความเสียหายรวมกับค่าดำเนินการฟ้องร้อง", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 70, "jan_r": 0, "jan_total": 0, "feb_t": 70, "feb_r": 0, "feb_total": 0, "mar_t": 70, "mar_r": 0, "mar_total": 0}, {"team": "Legal", "obj": "OKR 3: Compliance & Culture (การกำกับดูแลและวัฒนธรรมองค์กร)", "kr": "จำนวนข้อพิพาทที่มีต้นเหตุมาจากการลักลอบทำสัญญาโดยไม่ผ่านการรีวิวจากทีม Legal ไม่เกิน 5 ครั้ง/ปี", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 5, "jan_r": 0, "jan_total": 0, "feb_t": 5, "feb_r": 0, "feb_total": 0, "mar_t": 5, "mar_r": 0, "mar_total": 0}, {"team": "Legal", "obj": "OKR 4: Service Excellence & Efficiency (คุณภาพการบริการและประสิทธิภาพ)", "kr": "Received 90% satisfaction from using legal services", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 0.0, "jan_t": 90, "jan_r": 98.1, "jan_total": 98.1, "feb_t": 90, "feb_r": 98.1, "feb_total": 98.1, "mar_t": 90, "mar_r": 0, "mar_total": 0}, {"team": "Legal", "obj": "OKR 4: Service Excellence & Efficiency (คุณภาพการบริการและประสิทธิภาพ)", "kr": "Achieved 100% Legal matters on time", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 0.0, "jan_t": 100, "jan_r": 100, "jan_total": 100, "feb_t": 100, "feb_r": 100, "feb_total": 100, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "Efficiency", "obj": "O1:การปรับปรุงอย่างต่อเนื่อง ลดค่าใช้จ่ายที่ไม่จำเป็นและสร้างรากฐานด้านวินัยการเงินทั่วทั้งองค์กร", "kr": "จัดทำ \"รายงานสรุปค่าใช้จ่ายสิ้นเปลือง\" (Waste Report) จากการวิเคราะห์ข้อมูลย้อนหลัง 6 เดือนของ H2 2025 และนำเสนอแผนปฏิบัติการต่อ CEO ภายในเดือนแรก H1 2026 เพื่อปรับปรุง", "progress": 100.0, "jan": 40.0, "feb": 100.0, "mar": 100.0, "jan_t": 100, "jan_r": 40, "jan_total": 40, "feb_t": 100, "feb_r": 108, "feb_total": 108, "mar_t": 100, "mar_r": 108, "mar_total": 108}, {"team": "Efficiency", "obj": "O1:การปรับปรุงอย่างต่อเนื่อง ลดค่าใช้จ่ายที่ไม่จำเป็นและสร้างรากฐานด้านวินัยการเงินทั่วทั้งองค์กร", "kr": "สร้างระบบเกณฑ์มาตรฐานควบคุมการใช้จ่าย อย่างน้อย 3 หมวดหลัก", "progress": 25.0, "jan": 15.0, "feb": 20.0, "mar": 25.0, "jan_t": 100, "jan_r": 15, "jan_total": 15, "feb_t": 100, "feb_r": 20, "feb_total": 20, "mar_t": 100, "mar_r": 25, "mar_total": 25}, {"team": "Efficiency", "obj": "O1:การปรับปรุงอย่างต่อเนื่อง ลดค่าใช้จ่ายที่ไม่จำเป็นและสร้างรากฐานด้านวินัยการเงินทั่วทั้งองค์กร", "kr": "ตรวจสอบและยกเลิกสัญญาบริการ/Software ที่ไม่ได้ใช้งานหรือมี ROI ต่ำ คิดเป็นมูลค่ารวมที่ประหยัดได้อย่างน้อย ฿500,000 ต่อเดือน", "progress": 12.0, "jan": 0.0, "feb": 0.0, "mar": 12.0, "jan_t": 3000000, "jan_r": 0, "jan_total": 0, "feb_t": 3000000, "feb_r": 0, "feb_total": 0, "mar_t": 3000000, "mar_r": 347023, "mar_total": 347023}, {"team": "Efficiency", "obj": "O1:การปรับปรุงอย่างต่อเนื่อง ลดค่าใช้จ่ายที่ไม่จำเป็นและสร้างรากฐานด้านวินัยการเงินทั่วทั้งองค์กร", "kr": "เป็นเจ้าภาพ จัดการอบรมครั้งสำคัญ สร้างรากฐานวินัยด้าน Efficiency โดยพนักงานในทุกสายงาน ต้องผ่านการทดสอบวัดความเข้าใจ ด้วยคะแนน >80%", "progress": 15.0, "jan": 5.0, "feb": 10.0, "mar": 15.0, "jan_t": 100, "jan_r": 5, "jan_total": 5, "feb_t": 100, "feb_r": 10, "feb_total": 10, "mar_t": 100, "mar_r": 15, "mar_total": 15}, {"team": "Efficiency", "obj": "O2:ตัดสินใจลงทุนในโครงการใหม่ที่มีประสิทธิภาพและวัดผลได้", "kr": "ประเมินความคุ้มค่าสำหรับทุกโครงการใหม่ที่มีมูลค่าเกิน 1 แสนบาทขึ้นไป และ โครงการที่ทางทีมมีความสนใจหรือโครงการที่มีการพิจารณาจากทีม Efficiency\nให้มีการใช้งาน 100% จำนวน 10 โครงการ และมีมูลค่ารวม 1,000,000 บาท", "progress": 79.0, "jan": 57.0, "feb": 69.0, "mar": 79.0, "jan_t": 100, "jan_r": 57, "jan_total": 57, "feb_t": 100, "feb_r": 69, "feb_total": 69, "mar_t": 100, "mar_r": 79, "mar_total": 79}, {"team": "Efficiency", "obj": "O2:ตัดสินใจลงทุนในโครงการใหม่ที่มีประสิทธิภาพและวัดผลได้", "kr": "ส่งมอบผลการพิจารณาโครงการตามเวลาที่กำหนด 100%", "progress": 98.0, "jan": 100.0, "feb": 100.0, "mar": 98.0, "jan_t": 100, "jan_r": 100, "jan_total": 100, "feb_t": 100, "feb_r": 100, "feb_total": 100, "mar_t": 100, "mar_r": 94, "mar_total": 98}, {"team": "Efficiency", "obj": "O2:ตัดสินใจลงทุนในโครงการใหม่ที่มีประสิทธิภาพและวัดผลได้", "kr": "ต่อยอดจาก H2 2025 วิเคราะห์ ROI ของ 3-5 ทีมหลักในบริษัท และนำเสนอ \"แผนเพิ่มประสิทธิภาพ\" (Performance Improvement Plan) ให้กับหัวหน้าทีมนั้นๆ", "progress": 37.0, "jan": 4.0, "feb": 14.0, "mar": 37.0, "jan_t": 100, "jan_r": 4, "jan_total": 4, "feb_t": 100, "feb_r": 14, "feb_total": 14, "mar_t": 100, "mar_r": 37, "mar_total": 37}, {"team": "Efficiency", "obj": "O3:ปฏิรูปกระบวนการทำงานด้วย Automation เพื่อลดชั่วโมงการทำงานที่สูญเปล่าและเพิ่มความเร็วในการทำงานอย่างเป็นระบบ", "kr": "เปิดตัว \"Efficiency Dashboard\" แบบ Real-time สร้างกระบวนการอัตโนมัติใหม่ อีก 10 กระบวนการ", "progress": 43.0, "jan": 26.67, "feb": 43.33, "mar": 43.0, "jan_t": 30, "jan_r": 8, "jan_total": 8, "feb_t": 30, "feb_r": 13, "feb_total": 13, "mar_t": 30, "mar_r": 13, "mar_total": 13}, {"team": "Efficiency", "obj": "O3:ปฏิรูปกระบวนการทำงานด้วย Automation เพื่อลดชั่วโมงการทำงานที่สูญเปล่าและเพิ่มความเร็วในการทำงานอย่างเป็นระบบ", "kr": "กำกับดูแลกระบวนการเดิมและกระบวนการให้ให้คงผลลัพธ์ ลดเวลาการทำงานได้ 400 ชม./เดือน", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 400, "jan_r": 697, "jan_total": 697, "feb_t": 400, "feb_r": 1073, "feb_total": 1073, "mar_t": 400, "mar_r": 1065, "mar_total": 1073}, {"team": "Efficiency", "obj": "O3:ปฏิรูปกระบวนการทำงานด้วย Automation เพื่อลดชั่วโมงการทำงานที่สูญเปล่าและเพิ่มความเร็วในการทำงานอย่างเป็นระบบ", "kr": "ลงหน้างานและทำการสำรวจ \"วัดความไร้ประสิทธิภาพ\" (Inefficiency Index) ทั่วทั้งองค์กร เพื่อหา 2 ปัญหาคอขวดที่ใหญ่ที่สุดและเริ่มวางแผนแก้ไขร่วมกับทีม", "progress": 100.0, "jan": 50.0, "feb": 100.0, "mar": 100.0, "jan_t": 2, "jan_r": 1, "jan_total": 1, "feb_t": 2, "feb_r": 8, "feb_total": 8, "mar_t": 2, "mar_r": 8, "mar_total": 8}, {"team": "Opshub", "obj": "O1:การสร้างรากฐานองค์กรที่แข็งแกร่งเพื่อรองรับการขยายตัวสู่สากล", "kr": "จัดทำบริษัทที่สมบูรณ์มากกว่า 80%  ประเทศเป้าหมายใหม่", "progress": 72.0, "jan": 64.38, "feb": 64.0, "mar": 72.0, "jan_t": 80, "jan_r": 51.5, "jan_total": 51.5, "feb_t": 80, "feb_r": 48.5, "feb_total": 52, "mar_t": 80, "mar_r": 57.5, "mar_total": 58}, {"team": "Opshub", "obj": "O1:การสร้างรากฐานองค์กรที่แข็งแกร่งเพื่อรองรับการขยายตัวสู่สากล", "kr": "เสนอแผนการขยายธุรกิจต่อ CEO และได้รับการตัดสินใจ อย่างน้อย 80%  และได้รับคะแนนความเชื่อมั่น (Confidence Score) มากกว่า 90% เฉลี่ยรวมมากกว่า 80%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 80, "jan_r": 0, "jan_total": 0, "feb_t": 80, "feb_r": 0, "feb_total": 0, "mar_t": 80, "mar_r": 0, "mar_total": 0}, {"team": "Opshub", "obj": "O1:การสร้างรากฐานองค์กรที่แข็งแกร่งเพื่อรองรับการขยายตัวสู่สากล", "kr": "80%  โครงการนอกเหนืองานหลักอื่นๆที่ดำเนินการสำเร็จโดยทีม", "progress": 55.0, "jan": 20.0, "feb": 55.0, "mar": 55.0, "jan_t": 80, "jan_r": 16, "jan_total": 16, "feb_t": 80, "feb_r": 44, "feb_total": 44, "mar_t": 80, "mar_r": 0, "mar_total": 44}, {"team": "Opshub", "obj": "O2:การขับเคลื่อนการเติบโตแบบก้าวกระโดดผ่านการลงทุนเชิงกลยุทธ์", "kr": "สร้าง Deal Pipeline นำเสนอดีลสอดคล้องกับกลยุทธ์ ให้ Board  พิจารณาได้อย่างน้อย 2-3 ดีล ที่ได้รับการพิจารณาให้ดำเนินการต่อ (ทบจากปีที่แล้ว 3 ดีล)", "progress": 50.0, "jan": 0.0, "feb": 50.0, "mar": 50.0, "jan_t": 6, "jan_r": 0, "jan_total": 0, "feb_t": 6, "feb_r": 3, "feb_total": 3, "mar_t": 6, "mar_r": 0, "mar_total": 3}, {"team": "Opshub", "obj": "O2:การขับเคลื่อนการเติบโตแบบก้าวกระโดดผ่านการลงทุนเชิงกลยุทธ์", "kr": "เจรจาและปิดดีล M&A หรือ JV  สำเร็จอย่างน้อย 60% ใน 2026  (ปี 2025 Goal อยู่ที่ 40%)", "progress": 92.0, "jan": 81.0, "feb": 82.0, "mar": 92.0, "jan_t": 60, "jan_r": 48.6, "jan_total": 48.6, "feb_t": 60, "feb_r": 49, "feb_total": 49, "mar_t": 60, "mar_r": 55, "mar_total": 55}, {"team": "Opshub", "obj": "O2:การขับเคลื่อนการเติบโตแบบก้าวกระโดดผ่านการลงทุนเชิงกลยุทธ์", "kr": "บริษัททั้งหมดต้องมีผลดำเนินงาน Average OKR index มากกว่า 70% (ปี 2025 Goal อยู่ที่ 50%)", "progress": 66.0, "jan": 51.29, "feb": 59.0, "mar": 66.0, "jan_t": 70, "jan_r": 35.9, "jan_total": 35.9, "feb_t": 70, "feb_r": 41.3, "feb_total": 41, "mar_t": 70, "mar_r": 46.3, "mar_total": 46}, {"team": "Media", "obj": "O1: คุณภาพและความคิดสร้างสรรค์ (High-Quality & Creative)", "kr": "ความพึงพอใจ (Stakeholder): ความพึงพอใจหลังส่งงาน ≥90% ใน 1st-half 2026", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 90, "jan_r": 98.06, "jan_total": 98.06, "feb_t": 90, "feb_r": 97.65, "feb_total": 97.86, "mar_t": 90, "mar_r": 97.1, "mar_total": 97.6}, {"team": "Media", "obj": "O1: คุณภาพและความคิดสร้างสรรค์ (High-Quality & Creative)", "kr": "ประสิทธิภาพ (Review): สื่อมีรีวิว จาก Account Manager ด้านความถูกต้องผ่านในรอบแรก ≥80% ใน 1st-half 2026", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 80, "jan_r": 97.92, "jan_total": 97.92, "feb_t": 80, "feb_r": 96.6, "feb_total": 97.26, "mar_t": 80, "mar_r": 97.14, "mar_total": 97.22}, {"team": "Media", "obj": "O1: คุณภาพและความคิดสร้างสรรค์ (High-Quality & Creative)", "kr": "คุณภาพ (Quality): สื่อทั้งหมดได้คะแนนคุณภาพด้านการผลิต ≥90% จาก Director ใน 1st-half 2026", "progress": 25.0, "jan": 0.0, "feb": 0.0, "mar": 25.0, "jan_t": 90, "jan_r": 0, "jan_total": 0, "feb_t": 90, "feb_r": 0, "feb_total": 0, "mar_t": 90, "mar_r": 68.76, "mar_total": 22.92}, {"team": "Media", "obj": "O1: คุณภาพและความคิดสร้างสรรค์ (High-Quality & Creative)", "kr": "ความผิดพลาด (Error): Human Error (Internal) ที่ตรวจพบหลังปล่อยงาน ≤ 5 เคสต่อเดือน", "progress": 100.0, "jan": 20.0, "feb": 20.0, "mar": 100.0, "jan_t": 5, "jan_r": 1, "jan_total": 1, "feb_t": 5, "feb_r": 1, "feb_total": 1, "mar_t": 5, "mar_r": 0, "mar_total": 1}, {"team": "Media", "obj": "O2: ความเร็วและประสิทธิภาพด้วย AI (High-Velocity & AI Driven)", "kr": "การใช้ AI (AI Adoption): \nใช้ AI กับงานที่สามารถใช้ AI ได้ (Tier 1) ≥55% ของงานทั้งหมด 1st-half 2026", "progress": 100.0, "jan": 100.0, "feb": 0.0, "mar": 100.0, "jan_t": 55, "jan_r": 58.07, "jan_total": 58.07, "feb_t": 55, "feb_r": 89.61, "feb_total": 0, "mar_t": 55, "mar_r": 97.53, "mar_total": 81.74}, {"team": "Media", "obj": "O2: ความเร็วและประสิทธิภาพด้วย AI (High-Velocity & AI Driven)", "kr": "การใช้ AI (AI Adoption): \nใช้ AI กับงานที่มีโอกาสใช้ AI ได้ (Tier 2) ≥10% ของงานทั้งหมด 1st-half 2026", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 10, "jan_r": 12.27, "jan_total": 12.27, "feb_t": 10, "feb_r": 70.47, "feb_total": 41.37, "mar_t": 10, "mar_r": 69.21, "mar_total": 50.65}, {"team": "Media", "obj": "O2: ความเร็วและประสิทธิภาพด้วย AI (High-Velocity & AI Driven)", "kr": "การลดเวลา (Time Reduction): \nส่งมอบงานก่อนกำหนด ≥35% ใน 1st-half 2026", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 35, "jan_r": 78.24, "jan_total": 78.24, "feb_t": 35, "feb_r": 44.72, "feb_total": 61.48, "mar_t": 35, "mar_r": 43.41, "mar_total": 55.46}, {"team": "Media", "obj": "O2: ความเร็วและประสิทธิภาพด้วย AI (High-Velocity & AI Driven)", "kr": "การลดเวลา (Time Reduction): \nมีงาน overdue ≤10% ใน 1st-half 2026", "progress": 100.0, "jan": 82.7, "feb": 48.0, "mar": 100.0, "jan_t": 10, "jan_r": 8.27, "jan_total": 8.27, "feb_t": 10, "feb_r": 1.33, "feb_total": 4.8, "mar_t": 10, "mar_r": 5.42, "mar_total": 5.01}, {"team": "Media", "obj": "O2: ความเร็วและประสิทธิภาพด้วย AI (High-Velocity & AI Driven)", "kr": "มาตรฐาน (Standardization): กำหนดมาตรฐานการส่งงาน (SLA) ของ Media Team ใน 1st-half 2026", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 100, "jan_r": 0, "jan_total": 0, "feb_t": 100, "feb_r": 0, "feb_total": 0, "mar_t": 100, "mar_r": 0, "mar_total": 0}, {"team": "Media", "obj": "O3: การสนับสนุนที่วัดผลได้ (Measurable Support)", "kr": "ความครอบคลุม (Coverage): มีการลงเนื้อหาอย่างสม่ำเสมอและทั่วถึงทุกแพลตฟอร์ม (IUX Global & IUX Regional pages) ≥80% ใน 1st-half 2026", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 80, "jan_r": 100, "jan_total": 100, "feb_t": 80, "feb_r": 100, "feb_total": 100, "mar_t": 80, "mar_r": 100, "mar_total": 100}, {"team": "GM", "obj": "O1: คุณภาพงานฝ่ายจัดซื้อ (Purchasing Team)", "kr": "ความพร้อมของคลังวัสดุ (Stock Readiness Audit Rate)\nความต้องถูกต้อง ≥95% และออดิทครบทุกคลัง 100%/เดือน", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 95, "jan_r": 98.15, "jan_total": 98.15, "feb_t": 95, "feb_r": 96.74, "feb_total": 97.445, "mar_t": 95, "mar_r": 96.4, "mar_total": 97.1}, {"team": "GM", "obj": "O1: คุณภาพงานฝ่ายจัดซื้อ (Purchasing Team)", "kr": "การส่งมอบสินค้า ได้ตามกำหนดเวลา SLA", "progress": 99.0, "jan": 100.0, "feb": 98.21, "mar": 99.0, "jan_t": 100, "jan_r": 100, "jan_total": 100, "feb_t": 100, "feb_r": 96.42857143, "feb_total": 98.21, "mar_t": 100, "mar_r": 100, "mar_total": 98.81}, {"team": "GM", "obj": "O1: คุณภาพงานฝ่ายจัดซื้อ (Purchasing Team)", "kr": "เตรียมพร้อมสำหรับพนักงานใหม่  (New Joiner Office Equipment Setup Completion Rate)", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 95, "jan_r": 100, "jan_total": 100, "feb_t": 95, "feb_r": 100, "feb_total": 100, "mar_t": 95, "mar_r": 100, "mar_total": 100}, {"team": "GM", "obj": "O1: คุณภาพงานฝ่ายจัดซื้อ (Purchasing Team)", "kr": "การทำ Survey ในแต่ละ ไตรมาตรละ 1 ครั้ง (Survey Score) (Purchasing team)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 90, "jan_r": 0, "jan_total": 0, "feb_t": 90, "feb_r": 0, "feb_total": 0, "mar_t": 90, "mar_r": 0, "mar_total": 0}, {"team": "GM", "obj": "O2: คุณภาพงานฝ่าย IT (Information Technology Team)", "kr": "การพัฒนาระบบเบิกจ่าย Stock & ระบบสั่งน้ำบาริสต้า", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 100, "jan_r": 100, "jan_total": 100, "feb_t": 100, "feb_r": 100, "feb_total": 100, "mar_t": 100, "mar_r": 100, "mar_total": 100}, {"team": "GM", "obj": "O2: คุณภาพงานฝ่าย IT (Information Technology Team)", "kr": "การตอบสนองงานซ่อม IT (First Respond 4h (Previously 24 h))\nทุก Ticket ต้องตอบกลับภายใน 4 ชม. พร้อมระบุระยะเวลาแก้ไข", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 95, "jan_r": 100, "jan_total": 100, "feb_t": 95, "feb_r": 100, "feb_total": 100, "mar_t": 95, "mar_r": 100, "mar_total": 100}, {"team": "GM", "obj": "O2: คุณภาพงานฝ่าย IT (Information Technology Team)", "kr": "complete งานตามระยะเวลา SLA ในการจัดการแจ้งซ่อม IT 95% (2 Criteria )", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 95, "jan_r": 100, "jan_total": 100, "feb_t": 95, "feb_r": 100, "feb_total": 100, "mar_t": 95, "mar_r": 100, "mar_total": 100}, {"team": "GM", "obj": "O2: คุณภาพงานฝ่าย IT (Information Technology Team)", "kr": "เตรียมพร้อมสำหรับพนักงานใหม่  (New Joiner IT Equipment Setup Completion Rate)", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 95, "jan_r": 100, "jan_total": 100, "feb_t": 95, "feb_r": 100, "feb_total": 100, "mar_t": 95, "mar_r": 100, "mar_total": 100}, {"team": "GM", "obj": "O2: คุณภาพงานฝ่าย IT (Information Technology Team)", "kr": "การทำ Preventive Maintenance (PM) และดูแลระบบโดยรวม", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 95, "jan_r": 100, "jan_total": 100, "feb_t": 95, "feb_r": 100, "feb_total": 100, "mar_t": 95, "mar_r": 100, "mar_total": 100}, {"team": "GM", "obj": "O2: คุณภาพงานฝ่าย IT (Information Technology Team)", "kr": "การทำ Survey ในแต่ละ ไตรมาตรละ 1 ครั้ง (Survey Score)(IT team)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 90, "jan_r": 0, "jan_total": 0, "feb_t": 90, "feb_r": 0, "feb_total": 0, "mar_t": 90, "mar_r": 0, "mar_total": 0}, {"team": "GM", "obj": "O3: คุณภาพงานฝ่ายครัว (Kitchen Team)", "kr": "Maintain ค่าอาหารต่อหัวอยู่ที่ หัวละ 60 บาท/หัว", "progress": 94.0, "jan": 100.0, "feb": 0.0, "mar": 94.0, "jan_t": 60, "jan_r": 63.94, "jan_total": 63.94, "feb_t": 60, "feb_r": 62.21, "feb_total": 0, "mar_t": 60, "mar_r": 64.51, "mar_total": 63.55}, {"team": "GM", "obj": "O3: คุณภาพงานฝ่ายครัว (Kitchen Team)", "kr": "ความพร้อมของคลังวัตถุดิบ (Stock Readiness)", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 90, "jan_r": 100, "jan_total": 100, "feb_t": 90, "feb_r": 91.42, "feb_total": 95.71, "mar_t": 90, "mar_r": 94.3, "mar_total": 95.24}, {"team": "GM", "obj": "O3: คุณภาพงานฝ่ายครัว (Kitchen Team)", "kr": "การทำ Survey ในแต่ละเดือน (Survey Score)(Kitchen)", "progress": 84.0, "jan": 84.8, "feb": 0.0, "mar": 84.0, "jan_t": 90, "jan_r": 76.32, "jan_total": 76.32, "feb_t": 90, "feb_r": 76.5, "feb_total": 76.41, "mar_t": 90, "mar_r": 73.19, "mar_total": 75.34}, {"team": "GM", "obj": "O3: คุณภาพงานฝ่ายครัว (Kitchen Team)", "kr": "เวลาเฉลี่ยในการเสิร์ฟเครื่องดื่ม ต้องเสริฟไม่เกิน 2.5นาที/แก้ว/เดือน", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 2.5, "jan_r": 0, "jan_total": 0, "feb_t": 2.5, "feb_r": 0, "feb_total": 0, "mar_t": 2.5, "mar_r": 0, "mar_total": 0}, {"team": "GM", "obj": "O3: คุณภาพงานฝ่ายครัว (Kitchen Team)", "kr": "การทำ Survey ในแต่ละเดือน (Survey Score)(Barista)", "progress": 93.0, "jan": 93.72, "feb": 0.0, "mar": 93.0, "jan_t": 95, "jan_r": 89.03, "jan_total": 89.03, "feb_t": 95, "feb_r": 89, "feb_total": 89, "mar_t": 95, "mar_r": 85.91, "mar_total": 87.98}, {"team": "GM", "obj": "O4: คุณภาพงานฝ่ายแม่บ้าน (Housekeeping Team)", "kr": "การทำ PM งานแม่บ้าน (PM Plan & Audit)\nมีตาราง PM ทำความสะอาดเชิงลึกชัดเจน ตรวจสอบได้\n ทำงานตามรอบ ≥95%", "progress": 94.0, "jan": 94.11, "feb": 0.0, "mar": 94.0, "jan_t": 95, "jan_r": 89.4, "jan_total": 89.4, "feb_t": 95, "feb_r": 0, "feb_total": 0, "mar_t": 95, "mar_r": 0, "mar_total": 89.4}, {"team": "GM", "obj": "O4: คุณภาพงานฝ่ายแม่บ้าน (Housekeeping Team)", "kr": "ความพร้อมของคลังแม่บ้าน (Stock Readiness)", "progress": 100.0, "jan": 100.0, "feb": 100.0, "mar": 100.0, "jan_t": 90, "jan_r": 95.4, "jan_total": 95.4, "feb_t": 90, "feb_r": 100, "feb_total": 97.7, "mar_t": 90, "mar_r": 90.9, "mar_total": 95.43}, {"team": "GM", "obj": "O4: คุณภาพงานฝ่ายแม่บ้าน (Housekeeping Team)", "kr": "การทำ Survey ในแต่ละเดือน (Survey Score)", "progress": 81.0, "jan": 81.38, "feb": 0.0, "mar": 81.0, "jan_t": 95, "jan_r": 77.31, "jan_total": 77.31, "feb_t": 95, "feb_r": 77.25, "feb_total": 77.28, "mar_t": 95, "mar_r": 76.09, "mar_total": 76.88}, {"team": "GM", "obj": "O5: คุณภาพงานฝ่ายช่าง (Maintenance Team)", "kr": "การทำ Preventive Maintenance (PM) ระบบอาคาร", "progress": 100.0, "jan": 100.0, "feb": 0.0, "mar": 100.0, "jan_t": 95, "jan_r": 100, "jan_total": 100, "feb_t": 95, "feb_r": 0, "feb_total": 0, "mar_t": 95, "mar_r": 0, "mar_total": 100}, {"team": "GM", "obj": "O5: คุณภาพงานฝ่ายช่าง (Maintenance Team)", "kr": "ความรวดเร็วในการจัดการงานซ่อม (Repair Completion Rate)", "progress": 100.0, "jan": 100.0, "feb": 0.0, "mar": 100.0, "jan_t": 90, "jan_r": 93.33, "jan_total": 93.33, "feb_t": 90, "feb_r": 100, "feb_total": 0, "mar_t": 90, "mar_r": 100, "mar_total": 97.78}, {"team": "GM", "obj": "O5: คุณภาพงานฝ่ายช่าง (Maintenance Team)", "kr": "การทำ Survey ในแต่ละ ไตรมาตรละ 1 ครั้ง (Survey Score)", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 90, "jan_r": 0, "jan_total": 0, "feb_t": 90, "feb_r": 0, "feb_total": 0, "mar_t": 90, "mar_r": 0, "mar_total": 0}, {"team": "Woxalabs", "obj": "O1: การพัฒนา IUX24 ให้ดีขึ้นอย่างต่อเนื่อง", "kr": "พัฒนาและปรับปรุง IUX24 ต่อเนื่องและเสริม Innovation , Features ใหม่ๆ 80%", "progress": 80.0, "jan": 100.0, "feb": 100.0, "mar": 80.0, "jan_t": 80, "jan_r": 100, "jan_total": 100, "feb_t": 80, "feb_r": 100, "feb_total": 100, "mar_t": 80, "mar_r": 64.29, "mar_total": 64}, {"team": "Woxalabs", "obj": "O1: การพัฒนา IUX24 ให้ดีขึ้นอย่างต่อเนื่อง", "kr": "ได้รับคะแนนความพึ่งพอใจจาก (Collab Team อื่นๆ , และ CEO) เกิน 80%", "progress": 0.0, "jan": 0.0, "feb": 0.0, "mar": 0.0, "jan_t": 80, "jan_r": 0, "jan_total": 0, "feb_t": 80, "feb_r": 0, "feb_total": 0, "mar_t": 80, "mar_r": 0, "mar_total": 0}, {"team": "Woxalabs", "obj": "O1: การพัฒนา IUX24 ให้ดีขึ้นอย่างต่อเนื่อง", "kr": "มีการพัฒนา R&D การปรับปรุงประสบการณ์ผู้ใช้การวิจัยเพื่อให้เข้าถึงกลุ่มเป้าหมายที่คาดหวังโดยใช้หลักการของ Monopoly มา 1-2 อย่างใน IUX24 ซึ่งมั่นใจได้ว่ามีโอกาสพลิกเกมส์ได้เกิน 60% (ร่วมกับ CEO)", "progress": 74.0, "jan": 100.0, "feb": 100.0, "mar": 74.0, "jan_t": 60, "jan_r": 100, "jan_total": 100, "feb_t": 60, "feb_r": 100, "feb_total": 100, "mar_t": 60, "mar_r": 66.67, "mar_total": 44}, {"team": "Woxalabs", "obj": "O2: สนับสนุนและพัฒนาโครงการ Alphola ซึ่งเป็นแพลตฟอร์มทางการเงินด้านข้อมูลทางการเงินวิจัยบริหารจัดการความเสี่ยงให้คำแนะนำการลงทุน", "kr": "พัฒนาแพลตฟอร์มและ feature ให้เสร็จ และใช้ได้จริง 100% ใน phase แรก", "progress": 45.0, "jan": 100.0, "feb": 100.0, "mar": 45.0, "jan_t": 100, "jan_r": 100, "jan_total": 100, "feb_t": 100, "feb_r": 100, "feb_total": 100, "mar_t": 100, "mar_r": 45, "mar_total": 45}, {"team": "Woxalabs", "obj": "O2: สนับสนุนและพัฒนาโครงการ Alphola ซึ่งเป็นแพลตฟอร์มทางการเงินด้านข้อมูลทางการเงินวิจัยบริหารจัดการความเสี่ยงให้คำแนะนำการลงทุน", "kr": "ผ่านการทดสอบ QA รับประกันคุณภาพ 70%", "progress": 48.0, "jan": 100.0, "feb": 100.0, "mar": 48.0, "jan_t": 70, "jan_r": 100, "jan_total": 100, "feb_t": 70, "feb_r": 100, "feb_total": 100, "mar_t": 70, "mar_r": 45, "mar_total": 33}];
+const TEAM_MONTHLY={"Trustfinance": {"Jan": 15.4, "Feb": 20.7, "Mar": 2.9}, "Alphora": {"Jan": 14.5, "Feb": 26.3, "Mar": 36.6}, "Efficiency": {"Jan": 39.8, "Feb": 55.6, "Mar": 60.9}, "UTS Pay": {"Jan": 5.7, "Feb": 14.0, "Mar": 19.6}, "GM": {"Jan": 78.8, "Feb": 47.5, "Mar": 0.0}, "Media": {"Jan": 70.3, "Feb": 56.8, "Mar": 82.5}, "Opshub": {"Jan": 36.1, "Feb": 0.0, "Mar": 0.0}, "Monterya": {"Jan": 4.7, "Feb": 10.0, "Mar": 5.9}, "HR": {"Jan": 0.0, "Feb": 0.0, "Mar": 0.0}, "Finance&Accounting": {"Jan": 91.1, "Feb": 91.1, "Mar": 97.8}, "Woxalabs": {"Jan": 40.0, "Feb": 40.0, "Mar": 24.7}, "Legal": {"Jan": 75.0, "Feb": 75.0, "Mar": 50.0}, "WxTrade": {"Jan": 5.4, "Feb": 6.4, "Mar": 7.9}};
+const TEAM_OVERALL={"Trustfinance": 20.7, "Alphora": 36.6, "Efficiency": 61.1, "UTS Pay": 19.6, "GM": 78.8, "Media": 82.5, "Opshub": 36.1, "Monterya": 11.1, "HR": 0.0, "Finance&Accounting": 97.8, "Woxalabs": 64.7, "Legal": 75.0, "WxTrade": 14.3};
+const STRATEGIES={"Finance&Accounting": {"trend": "ผลงานดีเยี่ยม", "strategy": "รักษา momentum"}, "Woxalabs": {"trend": "ผลงานดีมาก", "strategy": "ขยาย scope"}, "GM": {"trend": "ผลงานดี", "strategy": "focus delivery"}, "Legal": {"trend": "ผลงานดี", "strategy": "เร่ง KR ที่ค้าง"}, "Media": {"trend": "พอใช้", "strategy": "เพิ่ม output"}, "Efficiency": {"trend": "ปานกลาง", "strategy": "แก้ bottleneck"}, "HR": {"trend": "ยังไม่มีข้อมูล", "strategy": "กรุณากรอก Result"}, "Opshub": {"trend": "ต่ำกว่า pace", "strategy": "escalate blockers"}, "Alphora": {"trend": "ต่ำ", "strategy": "ปรับ execution plan"}, "Trustfinance": {"trend": "ต่ำมาก", "strategy": "immediate escalation"}, "UTS Pay": {"trend": "ต่ำมาก", "strategy": "war room"}, "WxTrade": {"trend": "ต่ำมาก", "strategy": "rebuild action plan"}, "Monterya": {"trend": "ต่ำสุด", "strategy": "leadership intervention"}};
+var ALL_TEAMS=["Finance&Accounting", "Media", "GM", "Legal", "Woxalabs", "Efficiency", "Alphora", "Opshub", "Trustfinance", "UTS Pay", "WxTrade", "Monterya", "HR"];
+
+/* ===== HELPERS ===== */
+var TEAM_COLORS={
+  "Alphora":"#1565c0","WxTrade":"#0288d1","Trustfinance":"#00897b",
+  "UTS Pay":"#7b1fa2","Monterya":"#c62828","HR":"#2e7d32",
+  "Finance&Accounting":"#00695c","Legal":"#4527a0","Efficiency":"#ef6c00",
+  "Opshub":"#1976d2","Media":"#ad1457","GM":"#37474f","Woxalabs":"#558b2f"
+};
+var TEAM_ICONS={"Alphora":"📢","WxTrade":"💹","Trustfinance":"🔒","UTS Pay":"💳",
+  "Monterya":"🎮","HR":"👥","Finance&Accounting":"💰","Legal":"⚖️",
+  "Efficiency":"⚙️","Opshub":"🌐","Media":"📺","GM":"🏢","Woxalabs":"🧪"};
+
+var charts={};
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function tc(t){return TEAM_COLORS[t]||'#1565c0';}
+
+/* ── Expected Pace per month ── */
+function getEP(m){
+  var mo=m||getM();
+  if(mo==='jan') return 16.7;
+  if(mo==='feb') return 33.3;
+  if(mo==='mar') return 50.0;
+  if(mo==='apr') return 66.7;
+  if(mo==='may') return 83.3;
+  if(mo==='june') return 100.0;
+  return 33.3; /* 'all' → use Feb pace (latest data) */
+}
+
+/* ── Status helpers — all compare vs current EP ── */
+function pColor(p){var ep=getEP();return p>=ep?'#10b981':p>=ep*0.5?'#f59e0b':'#ef4444';}
+function statusOf(p){var ep=getEP();return p>=ep?'On Track':p>=ep*0.5?'At Risk':'Behind';}
+function pillCls(p){var ep=getEP();return p>=ep?'p-g':p>=ep*0.5?'p-y':'p-r';}
+function pbCls(p){var ep=getEP();return p>=ep?'fg-g':p>=(ep*0.75)?'fg-b':p>=ep*0.5?'fg-y':'fg-r';}
+function getProg(r,m){
+  if(m==='jan') return r.jan;
+  if(m==='feb') return r.feb;
+  if(m==='mar') return r.mar||0;
+  return r.progress;
+}
+function getM(){return document.getElementById('fMonth').value;}
+function getT(){return document.getElementById('fTeam').value;}
+function getSt(){return document.getElementById('fStatus').value;}
+function getObj(){var el=document.getElementById('fObj');return el?el.value:'all';}
+
+function getFiltered(){
+  var t=getT(),m=getM(),s=getSt(),o=getObj();
+  var ep=getEP(m);
+  return ALL_KRS.filter(function(r){
+    var p=getProg(r,m);
+    var st=p>=ep?'on_track':p>=ep*0.5?'at_risk':'behind';
+    return (t==='all'||r.team===t)
+        && (s==='all'||st===s)
+        && (o==='all'||r.obj===o);
+  });
+}
+function countTeams(data){var t={};data.forEach(function(r){t[r.team]=1;});return Object.keys(t).length;}
+function teamAvg(rows,m){if(!rows.length)return 0;var s=0;rows.forEach(function(r){s+=getProg(r,m);});return Math.round(s/rows.length);}
+
+/* ===== KPIs ===== */
+function renderKpis(data){
+  var m=getM(),ep=getEP(m),on=0,at=0,be=0,sum=0;
+  data.forEach(function(r){var p=getProg(r,m);sum+=p;if(p>=ep)on++;else if(p>=ep*0.5)at++;else be++;});
+  var avg=data.length?Math.round(sum/data.length):0;
+  document.getElementById('kTotal').textContent=data.length;
+  document.getElementById('kTeams').textContent=countTeams(data)+' ทีม';
+  document.getElementById('kOnTrack').textContent=on;
+  document.getElementById('kAtRisk').textContent=at;
+  document.getElementById('kBehind').textContent=be;
+  document.getElementById('overallBadge').textContent='Overall '+avg+'%';
+  document.getElementById('overallBadge').className='badge '+(avg>=80?'b-green':avg>=40?'b-yellow':'b-red');
+  document.getElementById('totalBadge').textContent=data.length+' KRs';
+}
+
+/* ===== CHARTS ===== */
+function renderBarTeam(data){
+  dc('cBarTeam');
+  var m=getM();
+  var teams=[];data.forEach(function(r){if(teams.indexOf(r.team)===-1)teams.push(r.team);});
+  var avgs=teams.map(function(t){return teamAvg(data.filter(function(r){return r.team===t;}),m);});
+  var ep=getEP(m);
+  var ctx=document.getElementById('cBarTeam').getContext('2d');
+  charts['cBarTeam']=new Chart(ctx,{type:'bar',data:{labels:teams,datasets:[
+    {label:'Actual %',data:avgs,backgroundColor:teams.map(tc),borderRadius:5},
+    {label:'Expected Pace '+ep+'%',data:teams.map(function(){return ep;}),type:'line',borderColor:'#ef4444',borderDash:[6,4],backgroundColor:'transparent',pointRadius:6,pointBackgroundColor:'#ef4444',pointBorderColor:'#fff',pointBorderWidth:2,borderWidth:2}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:11},padding:10}}},
+    scales:{y:{min:0,max:100,ticks:{callback:function(v){return v+'%';}},grid:{color:'#e8f0fb'}},x:{grid:{display:false},ticks:{font:{size:10}}}}
+  }});
+}
+
+function renderDonut(data){
+  dc('cDonut');var m=getM(),ep=getEP(m),on=0,at=0,be=0;
+  data.forEach(function(r){var p=getProg(r,m);if(p>=ep)on++;else if(p>=ep*0.5)at++;else be++;});
+  var total=on+at+be||1;
+  var ctx=document.getElementById('cDonut').getContext('2d');
+  charts['cDonut']=new Chart(ctx,{type:'doughnut',data:{labels:['On Track 🚀','At Risk 🚧','Behind 👾'],
+    datasets:[{data:[on,at,be],backgroundColor:['#10b981','#f59e0b','#ef4444'],borderWidth:2,borderColor:'#fff'}]
+  },options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
+    plugins:{legend:{display:false}}
+  }});
+  /* breakdown labels below */
+  var el=document.getElementById('donutLegend');
+  if(el){
+    var pOn=Math.round(on/total*100),pAt=Math.round(at/total*100),pBe=Math.round(be/total*100);
+    el.innerHTML='<div style="display:flex;justify-content:center;gap:18px;margin-top:10px;flex-wrap:wrap">'
+      +'<div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#10b981">'+pOn+'%</div><div style="font-size:11px;color:#6b8aaa">On Track ('+on+')</div></div>'
+      +'<div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#f59e0b">'+pAt+'%</div><div style="font-size:11px;color:#6b8aaa">At Risk ('+at+')</div></div>'
+      +'<div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#ef4444">'+pBe+'%</div><div style="font-size:11px;color:#6b8aaa">Behind ('+be+')</div></div>'
+      +'</div>';
+  }
+}
+
+function renderPB(data){
+  var m=getM(),el=document.getElementById('pbContainer'),html='';
+  data.slice().sort(function(a,b){return getProg(b,m)-getProg(a,m);}).forEach(function(r){
+    var p=getProg(r,m),lbl=r.kr.length>68?r.kr.substring(0,68)+'…':r.kr;
+    html+='<div class="pb-wrap"><div class="pb-hd"><span class="pb-lbl">'+lbl
+         +' <span style="font-size:10px;color:#6b8aaa">['+r.team+']</span></span>'
+         +'<span class="pb-pct" style="color:'+pColor(p)+'">'+p.toFixed(1)+'%</span></div>'
+         +'<div class="pb-track"><div class="pb-fill '+pbCls(p)+'" style="width:'+Math.min(p,100)+'%"></div></div></div>';
+  });
+  el.innerHTML=html;
+}
+
+function renderLine(data){
+  dc('cLine');
+  var teams=[];data.forEach(function(r){if(teams.indexOf(r.team)===-1)teams.push(r.team);});
+  var ds=teams.map(function(team){
+    var rows=data.filter(function(r){return r.team===team;});
+    var jan=rows.length?rows.reduce(function(a,r){return a+r.jan;},0)/rows.length:0;
+    var feb=rows.length?rows.reduce(function(a,r){return a+r.feb;},0)/rows.length:0;
+    return{label:team,data:[jan.toFixed(1),feb.toFixed(1)],borderColor:tc(team),backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3};
+  });
+  ds.push({label:'Expected',data:[16.7,33.3],borderColor:'#94a3b8',borderDash:[5,4],backgroundColor:'transparent',borderWidth:1.5,pointRadius:0});
+  var ctx=document.getElementById('cLine').getContext('2d');
+  charts['cLine']=new Chart(ctx,{type:'line',data:{labels:['ม.ค.','ก.พ.'],datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{max:110,ticks:{callback:function(v){return v+'%';}},grid:{color:'#e8f0fb'}},x:{grid:{display:false}}}
+    }
+  });
+}
+
+function renderMonthLine(data){
+  dc('cMonthLine');
+  var MLABELS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.'];
+  var EP=[16.7,33.3,50.0,66.7,83.3,100.0];
+  var MKEYS=['jan','feb','mar'];
+
+  /* compute avg per month — null if no data */
+  function monthAvg(key){
+    var vals=[];
+    data.forEach(function(r){var v=getProg(r,key);if(v>0)vals.push(v);});
+    return vals.length?parseFloat((vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1)):null;
+  }
+
+  /* actual data: 3 months with data + 3 nulls for future months */
+  var actuals=[monthAvg('jan'),monthAvg('feb'),monthAvg('mar'),null,null,null];
+  var ptRadius=actuals.map(function(v){return v!==null?5:0;});
+  var ptBg=actuals.map(function(v){return v!==null?'#1565c0':'transparent';});
+
+  /* team label for legend */
+  var t=getT();
+  var lineLabel=t==='all'?'Overall KPI Progress':t+' KPI Progress';
+  var lineColor=t==='all'?'#1565c0':tc(t);
+  var fillColor=t==='all'?'rgba(21,101,192,0.12)':lineColor.replace(')',',0.12)').replace('rgb(','rgba(');
+
+  var ctx=document.getElementById('cMonthLine').getContext('2d');
+  charts['cMonthLine']=new Chart(ctx,{type:'line',data:{
+    labels:MLABELS,
+    datasets:[
+      {label:lineLabel,data:actuals,borderColor:lineColor,
+       backgroundColor:fillColor,fill:true,tension:0.35,
+       borderWidth:2.5,pointRadius:ptRadius,pointBackgroundColor:ptBg,
+       pointBorderColor:'#fff',pointBorderWidth:2,spanGaps:false},
+      {label:'Expected Pace',data:EP,borderColor:'#ef4444',
+       borderDash:[6,4],backgroundColor:'transparent',
+       tension:0,borderWidth:1.5,pointRadius:0,spanGaps:true}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:11},padding:10}},
+      tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+(c.raw!==null?c.raw+'%':'N/A');}}}
+    },
+    scales:{
+      y:{min:0,max:100,ticks:{callback:function(v){return v+'%';}},
+         title:{display:true,text:'KPI Index (%)',font:{size:11},color:'#6b8aaa'},
+         grid:{color:'#e8f0fb'}},
+      x:{grid:{color:'#f0f6ff'}}
+    }
+  }});
+}
+
+function renderHeatmap(data){
+  var teams=ALL_TEAMS,el=document.getElementById('heatmap'),html='';
+  var HMONS=[{key:'jan',lbl:'ม.ค.',ep:16.7},{key:'feb',lbl:'ก.พ.',ep:33.3},{key:'mar',lbl:'มี.ค.',ep:50.0}];
+  html='<div style="display:grid;grid-template-columns:108px 1fr 1fr 1fr;gap:3px;font-size:10.5px">';
+  html+='<div></div>';
+  HMONS.forEach(function(m){html+='<div style="text-align:center;color:#6b8aaa;font-weight:700">'+m.lbl+'</div>';});
+  teams.forEach(function(team){
+    var rows=data.filter(function(r){return r.team===team;});
+    html+='<div style="color:#1a2a3a;font-weight:600;font-size:10px;display:flex;align-items:center">'+team.substring(0,13)+'</div>';
+    HMONS.forEach(function(m){
+      if(!rows.length){html+='<div style="background:#f0f6ff;border-radius:4px;height:26px"></div>';return;}
+      var avg=rows.reduce(function(a,r){return a+getProg(r,m.key);},0)/rows.length;
+      var p=Math.round(avg);
+      var ep=m.ep;
+      var bg=p>=ep?'rgba(16,185,129,'+(0.3+p/250)+')':p>=ep*0.5?'rgba(245,158,11,'+(0.3+p/250)+')':'rgba(239,68,68,'+(0.2+p/250)+')';
+      var txt=p>0?p+'%':'–';
+      html+='<div title="'+team+' '+m.lbl+': '+p+'%" style="background:'+bg+';border-radius:4px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#1a2a3a;font-size:10.5px">'+txt+'</div>';
+    });
+  });
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function renderTable(data){
+  var m=getM(),html='';
+  data.forEach(function(r){
+    var p=getProg(r,m),krS=r.kr.length>72?r.kr.substring(0,72)+'…':r.kr;
+    var mar=r.mar||0;
+    html+='<tr><td style="max-width:280px"><strong>'+krS+'</strong>'
+         +'<div style="font-size:10px;color:#888;margin-top:2px">'+r.obj.substring(0,50)+(r.obj.length>50?'…':'')+'</div></td>'
+         +'<td><span style="background:'+tc(r.team)+'22;color:'+tc(r.team)+';padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700">'+r.team+'</span></td>'
+         +'<td style="color:'+pColor(r.jan)+';font-weight:700">'+r.jan.toFixed(1)+'%</td>'
+         +'<td style="color:'+pColor(r.feb)+';font-weight:700">'+r.feb.toFixed(1)+'%</td>'
+         +'<td style="color:'+(mar>0?pColor(mar):'#aaa')+';font-weight:700">'+(mar>0?mar.toFixed(1)+'%':'–')+'</td>'
+         +'<td><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;background:#e8f0fb;border-radius:5px;height:7px;min-width:55px"><div style="width:'+Math.min(p,100)+'%;height:100%;border-radius:5px;background:'+pColor(p)+'"></div></div><span style="font-weight:700;font-size:12px;color:'+pColor(p)+';min-width:35px">'+p.toFixed(1)+'%</span></div></td>'
+         +'<td><span class="pill '+pillCls(p)+'">'+statusOf(p)+'</span></td></tr>';
+  });
+  document.getElementById('krtBody').innerHTML=html;
+}
+
+/* ===== OBJECTIVE SUMMARY ===== */
+function renderObjSummary(data){
+  var m=getM();
+  /* build live obj aggregation from filtered data */
+  var objMap={};
+  data.forEach(function(r){
+    var key=r.obj;
+    if(!objMap[key]) objMap[key]={obj:key,team:r.team,vals:[],on:0,at:0,be:0,krs:[]};
+    var p=getProg(r,m);
+    objMap[key].vals.push(p);
+    objMap[key].krs.push({kr:r.kr,p:p});
+    if(p>=80)objMap[key].on++;else if(p>=40)objMap[key].at++;else objMap[key].be++;
+  });
+  var list=Object.values(objMap).map(function(o){
+    o.avg=o.vals.length?Math.round(o.vals.reduce(function(a,b){return a+b;},0)/o.vals.length):0;
+    return o;
+  }).sort(function(a,b){return b.avg-a.avg;});
+
+  /* bar chart */
+  dc('cObjBar');
+  var ctx=document.getElementById('cObjBar').getContext('2d');
+  var ep=m==='jan'?16.7:33.3;
+  charts['cObjBar']=new Chart(ctx,{type:'bar',data:{
+    labels:list.map(function(o){return o.obj.length>35?o.obj.substring(0,35)+'…':o.obj;}),
+    datasets:[
+      {label:'Progress %',data:list.map(function(o){return o.avg;}),
+       backgroundColor:list.map(function(o){return o.avg>=80?'rgba(16,185,129,.8)':o.avg>=40?'rgba(245,158,11,.8)':'rgba(239,68,68,.8)';}),borderRadius:5},
+      {label:'Expected Pace',data:list.map(function(){return ep;}),type:'line',borderColor:'#94a3b8',borderDash:[5,4],backgroundColor:'transparent',pointRadius:0,borderWidth:1.5}
+    ]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:11}}}},
+    scales:{x:{min:0,max:100,ticks:{callback:function(v){return v+'%';}},grid:{color:'#e8f0fb'}},y:{grid:{display:false},ticks:{font:{size:10}}}}
+  }});
+
+  /* cards */
+  var html='';
+  list.forEach(function(o){
+    var bar=Math.min(o.avg,100);
+    var color=o.avg>=80?'#10b981':o.avg>=40?'#f59e0b':'#ef4444';
+    var topCls=o.avg>=80?'gt':o.avg>=40?'yt':'rt';
+    /* build KR rows for this objective */
+    var krRows='';
+    o.krs.sort(function(a,b){return b.p-a.p;}).forEach(function(k){
+      var krLabel=k.kr.length>60?k.kr.substring(0,60)+'…':k.kr;
+      krRows+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #f0f6ff">'
+             +'<span style="font-size:11px;color:#334e68;flex:1;line-height:1.4">'+krLabel+'</span>'
+             +'<span class="pill '+pillCls(k.p)+'" style="flex-shrink:0">'+statusOf(k.p)+'</span>'
+             +'<span style="font-size:11px;font-weight:700;color:'+pColor(k.p)+';min-width:36px;text-align:right">'+k.p.toFixed(1)+'%</span>'
+             +'</div>';
+    });
+    html+='<div class="obj-card '+topCls+'">'
+         +'<div class="obj-title">'+o.obj+'</div>'
+         +'<div class="obj-team" style="margin-bottom:10px"><span style="background:'+tc(o.team)+'22;color:'+tc(o.team)+';padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700">'+o.team+'</span></div>'
+         +'<div class="obj-nums">'
+         +'<div class="kd-nb"><div class="kd-nb-l">Avg Progress</div><div class="kd-nb-v" style="color:'+color+'">'+o.avg+'%</div></div>'
+         +'<div class="kd-nb"><div class="kd-nb-l">On Track 🚀</div><div class="kd-nb-v" style="color:#10b981">'+o.on+'</div></div>'
+         +'<div class="kd-nb"><div class="kd-nb-l">At Risk 🚧</div><div class="kd-nb-v" style="color:#f59e0b">'+o.at+'</div></div>'
+         +'<div class="kd-nb"><div class="kd-nb-l">Behind 👾</div><div class="kd-nb-v" style="color:#ef4444">'+o.be+'</div></div>'
+         +'</div>'
+         +'<div class="pb-track" style="margin-bottom:12px"><div class="pb-fill '+pbCls(o.avg)+'" style="width:'+bar+'%"></div></div>'
+         +'<div style="font-size:11px;font-weight:700;color:#6b8aaa;margin-bottom:6px">'+o.vals.length+' KRs</div>'
+         +'<div style="max-height:200px;overflow-y:auto">'+krRows+'</div>'
+         +'</div>';
+  });
+  document.getElementById('objCards').innerHTML=html;
+}
+
+/* ===== KR DETAIL ===== */
+function buildResultBox(r,m,p){
+  /* pick the right month's fields */
+  var tgt=0,res=0,total=0,monLbl='';
+  if(m==='jan'){tgt=r.jan_t;res=r.jan_r;total=r.jan_total;monLbl='ม.ค.';}
+  else if(m==='feb'){tgt=r.feb_t;res=r.feb_r;total=r.feb_total;monLbl='ก.พ.';}
+  else if(m==='mar'){tgt=r.mar_t;res=r.mar_r;total=r.mar_total;monLbl='มี.ค.';}
+  else{
+    /* 'all' — use latest month that has data */
+    if(r.mar>0){tgt=r.mar_t;res=r.mar_r;total=r.mar_total;monLbl='มี.ค.';}
+    else if(r.feb>0){tgt=r.feb_t;res=r.feb_r;total=r.feb_total;monLbl='ก.พ.';}
+    else{tgt=r.jan_t;res=r.jan_r;total=r.jan_total;monLbl='ม.ค.';}
+  }
+
+  var ep=getEP(m);
+  var gap=parseFloat((p-ep).toFixed(1));
+  var gapTxt=gap>=0?'🟢 นำหน้า Pace +'+gap+'%':'🔴 ล้าหลัง Pace '+gap+'%';
+  var gapColor=gap>=0?'#10b981':'#ef4444';
+
+  /* format number — show decimal only if needed */
+  function fmt(n){return n%1===0?n.toLocaleString():n.toLocaleString(undefined,{maximumFractionDigits:2});}
+
+  var html='<div class="strat-box"><div class="strat-t">📊 ผลลัพธ์ vs เป้าหมาย ('+monLbl+')</div><div class="strat-txt">';
+
+  if(tgt>0){
+    /* Row 1: Result (monthly) */
+    if(res>0){
+      html+='<div style="margin-bottom:5px">📌 <b>Result เดือน '+monLbl+':</b> <span style="color:#1565c0;font-weight:700">'+fmt(res)+'</span></div>';
+    } else {
+      html+='<div style="margin-bottom:5px">📌 <b>Result เดือน '+monLbl+':</b> <span style="color:#aaa">ยังไม่มีข้อมูล</span></div>';
+    }
+    /* Row 2: Total vs Target */
+    var totalVal=total>0?total:(res>0?res:0);
+    var barW=tgt>0?Math.min(Math.round(totalVal/tgt*100),100):0;
+    var barColor=barW>=ep?'#10b981':barW>=ep*0.5?'#f59e0b':'#ef4444';
+    html+='<div style="margin-bottom:6px">📦 <b>Total สะสม:</b> <span style="font-weight:700;color:'+barColor+'">'+fmt(totalVal)+'</span>'
+         +' / <b>Target:</b> '+fmt(tgt)+'</div>';
+    /* mini progress bar */
+    html+='<div style="background:#e8f0fb;border-radius:4px;height:6px;margin-bottom:7px">'
+         +'<div style="width:'+barW+'%;height:100%;border-radius:4px;background:'+barColor+'"></div></div>';
+  } else {
+    html+='<div style="margin-bottom:6px;color:#aaa">ไม่มีข้อมูล Target</div>';
+  }
+
+  /* Row 3: Gap vs Expected Pace */
+  html+='<span style="color:'+gapColor+';font-weight:700;font-size:11.5px">'+gapTxt+'</span>'
+       +' <span style="color:#94a3b8;font-size:11px">(EP '+ep+'%)</span>';
+  html+='</div></div>';
+  return html;
+}
+
+function renderKdGrid(data){
+  var m=getM(),ep=getEP(m),html='';
+  data.forEach(function(r){
+    var p=getProg(r,m),topCls=p>=ep?'gt':p>=ep*0.5?'yt':'rt';
+    var krS=r.kr.length>85?r.kr.substring(0,85)+'…':r.kr;
+    html+='<div class="kd-card '+topCls+'">'
+         +'<div class="kd-name">'+krS+'</div>'
+         +'<div class="kd-meta"><span class="pill '+pillCls(p)+'">'+statusOf(p)+'</span>'
+         +' <span style="color:#888;font-size:11px">'+r.team+'</span>'
+         +'<div style="font-size:10px;color:#aaa;margin-top:2px">'+r.obj.substring(0,60)+(r.obj.length>60?'…':'')+'</div></div>'
+         +'<div class="kd-nums">'
+         +'<div class="kd-nb"><div class="kd-nb-l">ม.ค.</div><div class="kd-nb-v" style="color:'+pColor(r.jan)+'">'+r.jan.toFixed(1)+'%</div></div>'
+         +'<div class="kd-nb"><div class="kd-nb-l">ก.พ.</div><div class="kd-nb-v" style="color:'+pColor(r.feb)+'">'+r.feb.toFixed(1)+'%</div></div>'
+         +'<div class="kd-nb"><div class="kd-nb-l">มี.ค.</div><div class="kd-nb-v" style="color:'+(r.mar>0?pColor(r.mar):'#aaa')+'">'+(r.mar>0?r.mar.toFixed(1)+'%':'–')+'</div></div>'
+         +'</div>'
+         +'<div class="pb-track" style="margin-bottom:10px"><div class="pb-fill '+pbCls(p)+'" style="width:'+Math.min(p,100)+'%"></div></div>'
+         +buildResultBox(r,m,p)
+         +'</div>';
+  });
+  document.getElementById('kdGrid').innerHTML=html;
+}
+
+/* ===== TREND ===== */
+function renderTrend(){
+  dc('cTrend');
+  var teams=Object.keys(TEAM_OVERALL);
+  var ds=teams.map(function(t){
+    var jan=TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Jan?TEAM_MONTHLY[t].Jan:0;
+    var feb=TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Feb?TEAM_MONTHLY[t].Feb:0;
+    return{label:t,data:[jan,feb],borderColor:tc(t),backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:4};
+  });
+  ds.push({label:'Expected Pace',data:[16.7,33.3],borderColor:'#94a3b8',borderDash:[5,4],backgroundColor:'transparent',borderWidth:1.5,pointRadius:0});
+  var ctx=document.getElementById('cTrend').getContext('2d');
+  charts['cTrend']=new Chart(ctx,{type:'line',data:{labels:['ม.ค.','ก.พ.'],datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:11},padding:10}}},
+      scales:{y:{max:110,ticks:{callback:function(v){return v+'%';}},grid:{color:'#e8f0fb'}},x:{grid:{color:'#e8f0fb'}}}
+    }
+  });
+}
+function renderDelta(){
+  dc('cDelta');var teams=Object.keys(TEAM_OVERALL);
+  /* show ก.พ.→มี.ค. if any Mar data exists, else ม.ค.→ก.พ. */
+  var hasMar=teams.some(function(t){return TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Mar>0;});
+  var deltas=teams.map(function(t){
+    var prev=hasMar?(TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Feb?TEAM_MONTHLY[t].Feb:0)
+                   :(TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Jan?TEAM_MONTHLY[t].Jan:0);
+    var cur=hasMar?(TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Mar?TEAM_MONTHLY[t].Mar:0)
+                  :(TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Feb?TEAM_MONTHLY[t].Feb:0);
+    return parseFloat((cur-prev).toFixed(1));
+  });
+  var lbl=hasMar?'Delta ก.พ.→มี.ค.':'Delta ม.ค.→ก.พ.';
+  var ctx=document.getElementById('cDelta').getContext('2d');
+  charts['cDelta']=new Chart(ctx,{type:'bar',data:{labels:teams,datasets:[
+    {label:lbl,data:deltas,backgroundColor:deltas.map(function(d){return d>=0?'rgba(16,185,129,.8)':'rgba(239,68,68,.8)';}),borderRadius:5}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11}}}},
+    scales:{y:{ticks:{callback:function(v){return (v>0?'+':'')+v+'%';}},grid:{color:'#e8f0fb'}},x:{grid:{display:false},ticks:{font:{size:10}}}}
+  }});
+}
+function renderGap(){
+  dc('cGap');var teams=Object.keys(TEAM_OVERALL);
+  /* gap vs latest month's expected pace */
+  var hasMar=teams.some(function(t){return TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Mar>0;});
+  var ep=hasMar?50.0:33.3;
+  var epLbl=hasMar?'มี.ค. (50%)':'ก.พ. (33.3%)';
+  var gaps=teams.map(function(t){
+    var v=hasMar?(TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Mar?TEAM_MONTHLY[t].Mar:0)
+                :(TEAM_MONTHLY[t]&&TEAM_MONTHLY[t].Feb?TEAM_MONTHLY[t].Feb:0);
+    return parseFloat((v-ep).toFixed(1));
+  });
+  var ctx=document.getElementById('cGap').getContext('2d');
+  charts['cGap']=new Chart(ctx,{type:'bar',data:{labels:teams,datasets:[
+    {label:'Gap vs Expected Pace '+epLbl,data:gaps,backgroundColor:gaps.map(function(g){return g>=0?'rgba(16,185,129,.75)':'rgba(239,68,68,.75)';}),borderRadius:5}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11}}}},
+    scales:{y:{ticks:{callback:function(v){return (v>=0?'+':'')+v+'%';}},grid:{color:'#e8f0fb'}},x:{grid:{display:false},ticks:{font:{size:10}}}}
+  }});
+}
+
+/* ===== STRATEGY ===== */
+function renderStratCards(){
+  var html='',teams=Object.keys(TEAM_OVERALL).sort(function(a,b){return TEAM_OVERALL[b]-TEAM_OVERALL[a];});
+  teams.forEach(function(team){
+    var s=STRATEGIES[team]||{trend:'กำลังวิเคราะห์...',strategy:'อยู่ระหว่างจัดทำแผน'};
+    var overall=TEAM_OVERALL[team]||0;
+    var icon=TEAM_ICONS[team]||'🎯';
+    var bc=overall>=80?'b-green':overall>=40?'b-yellow':'b-red';
+    html+='<div class="cc" style="margin-bottom:14px">'
+         +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">'
+         +'<div style="width:40px;height:40px;border-radius:10px;background:'+tc(team)+'22;display:flex;align-items:center;justify-content:center;font-size:20px">'+icon+'</div>'
+         +'<div><div style="font-weight:700;font-size:15px;color:#0d3b6e">'+team+'</div>'
+         +'<div style="font-size:12px;color:#6b8aaa">Overall: <span class="badge '+bc+'">'+overall+'%</span></div></div></div>'
+         +'<div style="background:#f0f6ff;border-radius:8px;padding:11px 13px;margin-bottom:10px;border-left:3px solid '+tc(team)+'">'
+         +'<div style="font-size:10.5px;font-weight:700;color:'+tc(team)+';margin-bottom:5px">📊 TREND ANALYSIS</div>'
+         +'<div style="font-size:12.5px;line-height:1.65;color:#1a2a3a">'+s.trend+'</div></div>'
+         +'<div class="strat-box"><div class="strat-t">💡 Strategy & Actions</div>'
+         +'<div class="strat-txt">'+s.strategy+'</div></div>'
+         +'</div>';
+  });
+  document.getElementById('stratCards').innerHTML=html;
+}
+
+/* ===== INSIGHTS (Efficiency Gap · Velocity · Executive Narrative) ===== */
+function renderInsights(data){
+  if(!data||!data.length){
+    document.getElementById('insKpis').innerHTML='';
+    document.getElementById('insGap').innerHTML='<div style="color:#94a3b8;text-align:center;padding:30px">ไม่มีข้อมูล</div>';
+    document.getElementById('insVelo').innerHTML='';
+    document.getElementById('insNarr').innerHTML='';
+    return;
+  }
+  var ep=getEP();
+
+  /* ---------- helpers ---------- */
+  function pctSafe(t,tot){ if(!t||t===0) return 0; return Math.max(0,(1-(tot/t))*100); }
+  function safeNum(v){ return (typeof v==='number'&&!isNaN(v))?v:0; }
+  function fmt(n,d){ d=(d==null?1:d); return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
+
+  /* ---------- aggregate per team ---------- */
+  var teamMap={};
+  data.forEach(function(r){
+    var t=r.team||'Unknown';
+    if(!teamMap[t]) teamMap[t]={team:t,krs:[],
+      sumJan:0,sumFeb:0,sumMar:0,
+      gapTargets:[]};
+    var g=teamMap[t];
+    g.krs.push(r);
+    /* นับทุก KR (รวม 0%) เพื่อให้ค่าเฉลี่ยสะท้อนผลงานทีมจริง สอดคล้องกับ avgOverall */
+    g.sumJan+=safeNum(r.jan);
+    g.sumFeb+=safeNum(r.feb);
+    g.sumMar+=safeNum(r.mar);
+  });
+  var teams=Object.keys(teamMap).sort();
+  teams.forEach(function(t){
+    var g=teamMap[t];
+    var n=g.krs.length||1;
+    g.avgJan=g.sumJan/n;
+    g.avgFeb=g.sumFeb/n;
+    g.avgMar=g.sumMar/n;
+    g.avgOverall=g.krs.reduce(function(a,r){return a+safeNum(r.progress);},0)/n;
+    /* MoM growth (percentage points) — คำนวณเสมอ แม้เดือนใดเดือนหนึ่งจะเป็น 0 */
+    g.deltaJF = g.avgFeb-g.avgJan;
+    g.deltaFM = g.avgMar-g.avgFeb;
+    /* velocity = ค่าเฉลี่ยของสอง delta */
+    g.velocity = (g.deltaJF+g.deltaFM)/2;
+    /* status counts */
+    g.on=0;g.at=0;g.be=0;
+    g.krs.forEach(function(r){var p=safeNum(r.progress);
+      if(p>=ep)g.on++; else if(p>=ep*0.5)g.at++; else g.be++;});
+    /* top performer + biggest concern */
+    var sorted=g.krs.slice().sort(function(a,b){return safeNum(b.progress)-safeNum(a.progress);});
+    g.top=sorted[0]; g.bottom=sorted[sorted.length-1];
+  });
+
+  /* ---------- top-level KPI strip ---------- */
+  var totKR=data.length;
+  var avgVeloAll=teams.reduce(function(a,t){return a+teamMap[t].velocity;},0)/teams.length;
+  /* worst gap = team with biggest jan/feb/mar shortfall vs ep target */
+  var worstTeam=teams.slice().sort(function(a,b){return teamMap[a].avgOverall-teamMap[b].avgOverall;})[0];
+  var bestTeam=teams.slice().sort(function(a,b){return teamMap[b].avgOverall-teamMap[a].avgOverall;})[0];
+  var risingCount=teams.filter(function(t){return teamMap[t].velocity>0;}).length;
+  document.getElementById('insKpis').innerHTML=
+     '<div class="kpi-c" style="border-top-color:#10b981"><div class="kpi-v" style="color:#10b981">'+(bestTeam||'-')+'</div><div class="kpi-l">🏆 ทีมที่ทำได้ดีที่สุด ('+fmt(teamMap[bestTeam]?teamMap[bestTeam].avgOverall:0)+'%)</div></div>'
+    +'<div class="kpi-c" style="border-top-color:#ec4899"><div class="kpi-v" style="color:#ec4899">'+(worstTeam||'-')+'</div><div class="kpi-l">👾 ทีมที่ต้องช่วยที่สุด ('+fmt(teamMap[worstTeam]?teamMap[worstTeam].avgOverall:0)+'%)</div></div>'
+    +'<div class="kpi-c" style="border-top-color:#06b6d4"><div class="kpi-v" style="color:#06b6d4">'+(avgVeloAll>=0?'+':'')+fmt(avgVeloAll)+' pp</div><div class="kpi-l">⚡ MoM Growth เฉลี่ย</div></div>'
+    +'<div class="kpi-c" style="border-top-color:#fb923c"><div class="kpi-v" style="color:#fb923c">'+risingCount+'/'+teams.length+'</div><div class="kpi-l">🚀 ทีมที่กำลังเร่งสปีด</div></div>'
+    +'<div class="kpi-c" style="border-top-color:#8b5cf6"><div class="kpi-v" style="color:#8b5cf6">'+totKR+'</div><div class="kpi-l">🎯 KRs ที่กำลังวิเคราะห์</div></div>';
+
+  /* ---------- Efficiency Gap: top KRs with biggest target-vs-total gap (มี.ค.) ---------- */
+  var gapRows=[];
+  data.forEach(function(r){
+    /* prefer มี.ค. → ก.พ. → ม.ค. (most recent month with data) */
+    var t=safeNum(r.mar_t)||safeNum(r.feb_t)||safeNum(r.jan_t);
+    var tot=safeNum(r.mar_total)||safeNum(r.feb_total)||safeNum(r.jan_total);
+    var month=r.mar_t?'มี.ค.':(r.feb_t?'ก.พ.':'ม.ค.');
+    if(!t) return;
+    var gap=t-tot;
+    var gapPct = (gap/t)*100;
+    /* only KRs with material miss */
+    if(gap<=0) return;
+    gapRows.push({team:r.team,kr:r.kr,month:month,target:t,total:tot,gap:gap,gapPct:gapPct,prog:safeNum(r.progress)});
+  });
+  gapRows.sort(function(a,b){return b.gapPct-a.gapPct;});
+  var topGap=gapRows.slice(0,8);
+  var gapHtml='<div style="font-size:11.5px;color:#6b7280;margin-bottom:10px">8 KRs ที่พลาดเป้ามากที่สุด (% ห่างจาก Target ในเดือนล่าสุด)</div>';
+  if(topGap.length===0){
+    gapHtml+='<div style="color:#10b981;text-align:center;padding:20px;font-weight:700">🎉 ไม่มี KR ที่พลาดเป้าเลยนะ!</div>';
+  } else {
+    gapHtml+='<div class="t-wrap"><table><thead><tr><th>ทีม</th><th>KR</th><th>เดือน</th><th style="text-align:right">Target</th><th style="text-align:right">Total</th><th style="text-align:right">Gap %</th></tr></thead><tbody>';
+    topGap.forEach(function(g){
+      var sev = g.gapPct>=70?'p-r':g.gapPct>=40?'p-y':'p-g';
+      gapHtml+='<tr>'
+        +'<td><span class="badge b-blue">'+g.team+'</span></td>'
+        +'<td style="max-width:280px">'+g.kr+'</td>'
+        +'<td>'+g.month+'</td>'
+        +'<td style="text-align:right">'+fmt(g.target,2)+'</td>'
+        +'<td style="text-align:right">'+fmt(g.total,2)+'</td>'
+        +'<td style="text-align:right"><span class="pill '+sev+'">−'+fmt(g.gapPct)+'%</span></td>'
+        +'</tr>';
+    });
+    gapHtml+='</tbody></table></div>';
+  }
+  document.getElementById('insGap').innerHTML=gapHtml;
+
+  /* ---------- Velocity Tracking: per-team MoM growth ---------- */
+  var veloSorted=teams.slice().sort(function(a,b){return teamMap[b].velocity-teamMap[a].velocity;});
+  var maxAbs=Math.max.apply(null,veloSorted.map(function(t){return Math.abs(teamMap[t].velocity);}).concat([1]));
+  var veloHtml='<div style="font-size:11.5px;color:#6b7280;margin-bottom:10px">เฉลี่ย Δ Progress ระหว่างเดือน (จุดเปอร์เซ็นต์)</div>';
+  veloSorted.forEach(function(t){
+    var v=teamMap[t].velocity;
+    var pct=Math.min(100,(Math.abs(v)/maxAbs)*100);
+    var pos=v>=0;
+    var col=pos?'linear-gradient(90deg,#10b981,#22d3ee)':'linear-gradient(90deg,#ec4899,#fb923c)';
+    var arrow=pos?'▲':'▼';
+    var jf=(teamMap[t].deltaJF>=0?'+':'')+fmt(teamMap[t].deltaJF);
+    var fm=(teamMap[t].deltaFM>=0?'+':'')+fmt(teamMap[t].deltaFM);
+    veloHtml+='<div style="margin-bottom:11px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'
+        +'<div style="font-size:12.5px;font-weight:700;color:#4c1d95">'+(TEAM_ICONS[t]||'🎯')+' '+t+'</div>'
+        +'<div style="font-size:12px;font-weight:800;color:'+(pos?'#059669':'#be185d')+'">'+arrow+' '+(pos?'+':'')+fmt(v)+' pp</div>'
+      +'</div>'
+      +'<div class="pb-track" style="height:8px"><div class="pb-fill" style="width:'+pct+'%;background:'+col+'"></div></div>'
+      +'<div style="font-size:10.5px;color:#7c3aed;margin-top:3px">ม.ค.→ก.พ. <b>'+jf+' pp</b> · ก.พ.→มี.ค. <b>'+fm+' pp</b></div>'
+    +'</div>';
+  });
+  document.getElementById('insVelo').innerHTML=veloHtml;
+
+  /* ---------- Executive Narrative for every team ---------- */
+  function narrative(g){
+    var pct=fmt(g.avgOverall);
+    var headline='', detail='', recommend='';
+    /* trend label */
+    var trendLabel='ทรงตัว';
+    if(g.velocity>5) trendLabel='เร่งสปีดชัดเจน 🚀';
+    else if(g.velocity>1) trendLabel='ค่อยๆ ขยับขึ้น';
+    else if(g.velocity<-5) trendLabel='ชะลอตัวลงน่ากังวล ⚠️';
+    else if(g.velocity<-1) trendLabel='เริ่มแผ่ว';
+    /* status colour */
+    var grade;
+    if(g.avgOverall>=ep) grade={lvl:'on',label:'On Track 🚀',col:'#10b981'};
+    else if(g.avgOverall>=ep*0.5) grade={lvl:'at',label:'At Risk 🚧',col:'#fb923c'};
+    else grade={lvl:'be',label:'Behind 👾',col:'#ec4899'};
+    /* headline */
+    if(grade.lvl==='on'){
+      headline='ภาพรวม '+g.team+' อยู่ที่ <b>'+pct+'%</b> ในเดือน มี.ค. ถือว่าทำได้ดีตามแผน ('+trendLabel+')';
+    } else if(grade.lvl==='at'){
+      headline='ภาพรวม '+g.team+' อยู่ที่ <b>'+pct+'%</b> เริ่มมีความหน่วงในบางเป้าหมาย ('+trendLabel+') ผู้บริหารควรเริ่มจับตา';
+    } else {
+      headline='ภาพรวม '+g.team+' อยู่ที่ <b>'+pct+'%</b> ต่ำกว่าเป้าหมายอย่างมีนัยสำคัญ ('+trendLabel+') ต้องเข้าไปทบทวนทรัพยากรและแผนงานทันที';
+    }
+    /* detail */
+    detail='ทีมมี '+g.krs.length+' KR · 🚀 On Track '+g.on+' · 🚧 At Risk '+g.at+' · 👾 Behind '+g.be+'.';
+    /* top + bottom highlight */
+    if(g.top){
+      detail+=' จุดเด่น: <b>“'+g.top.kr.substring(0,80)+(g.top.kr.length>80?'…':'')+'”</b> ที่ '+fmt(safeNum(g.top.progress))+'%.';
+    }
+    if(g.bottom && g.bottom!==g.top){
+      detail+=' จุดที่ต้องดู: <b>“'+g.bottom.kr.substring(0,80)+(g.bottom.kr.length>80?'…':'')+'”</b> ที่ '+fmt(safeNum(g.bottom.progress))+'%.';
+    }
+    /* recommend */
+    if(grade.lvl==='on' && g.velocity>=0){
+      recommend='รักษาโมเมนตัมและพิจารณายก stretch goal เพื่อสร้างผลลัพธ์ที่มากขึ้นใน Q2';
+    } else if(grade.lvl==='on' && g.velocity<0){
+      recommend='ระวัง MoM ที่เริ่มแผ่ว — ทบทวนว่าทีมเริ่มชะลอเพราะอะไรก่อนเข้าครึ่งปีหลัง';
+    } else if(grade.lvl==='at' && g.velocity>=0){
+      recommend='ทรัพยากรเริ่มขยับ ให้กำหนด milestone รายสัปดาห์เพื่อปิด gap ก่อนสิ้น Q2';
+    } else if(grade.lvl==='at' && g.velocity<0){
+      recommend='ความเร็วลดลง ผู้บริหารควรนัดทีมรีวิว blocker และจัดสรรทรัพยากรเพิ่ม';
+    } else if(grade.lvl==='be' && g.velocity>=0){
+      recommend='แม้จะ Behind แต่ยังมีโมเมนตัม — เร่ง prioritize KR เด่น 1-2 ตัวเพื่อเป็น quick wins';
+    } else {
+      recommend='สถานะวิกฤต: แนะนำ war-room รายสัปดาห์ ทบทวนเป้าหมายว่ายัง realistic หรือไม่ และพิจารณาตัด KR ที่ไม่สำคัญออก';
+    }
+    return {head:headline,detail:detail,rec:recommend,grade:grade,trend:trendLabel};
+  }
+
+  var narrSorted=teams.slice().sort(function(a,b){return teamMap[b].avgOverall-teamMap[a].avgOverall;});
+  var narrHtml='<div class="kd-grid">';
+  narrSorted.forEach(function(t){
+    var g=teamMap[t];
+    var n=narrative(g);
+    var cls=n.grade.lvl==='on'?'gt':n.grade.lvl==='at'?'yt':'rt';
+    var pillCls=n.grade.lvl==='on'?'p-g':n.grade.lvl==='at'?'p-y':'p-r';
+    narrHtml+='<div class="kd-card '+cls+'">'
+      +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
+        +'<div style="width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(6,182,212,.18));display:flex;align-items:center;justify-content:center;font-size:22px">'+(TEAM_ICONS[t]||'🎯')+'</div>'
+        +'<div style="flex:1"><div class="kd-name" style="margin-bottom:2px">'+g.team+'</div>'
+        +'<div><span class="pill '+pillCls+'">'+n.grade.label+'</span> <span style="font-size:10.5px;color:#7c3aed;font-weight:600;margin-left:4px">'+n.trend+'</span></div></div>'
+        +'<div style="font-size:22px;font-weight:800;color:'+n.grade.col+';letter-spacing:-.5px">'+fmt(g.avgOverall)+'%</div>'
+      +'</div>'
+      +'<div class="kd-nums">'
+        +'<div class="kd-nb"><div class="kd-nb-l">ม.ค.</div><div class="kd-nb-v">'+fmt(g.avgJan)+'%</div></div>'
+        +'<div class="kd-nb"><div class="kd-nb-l">ก.พ.</div><div class="kd-nb-v">'+fmt(g.avgFeb)+'%</div></div>'
+        +'<div class="kd-nb"><div class="kd-nb-l">มี.ค.</div><div class="kd-nb-v">'+fmt(g.avgMar)+'%</div></div>'
+      +'</div>'
+      +'<div class="strat-box" style="margin-bottom:8px"><div class="strat-t">📌 EXECUTIVE HEADLINE</div><div class="strat-txt">'+n.head+'</div></div>'
+      +'<div class="strat-box" style="margin-bottom:8px;border-left-color:#06b6d4"><div class="strat-t" style="color:#0891b2">🔍 รายละเอียด</div><div class="strat-txt">'+n.detail+'</div></div>'
+      +'<div class="strat-box" style="border-left-color:'+n.grade.col+'"><div class="strat-t" style="color:'+n.grade.col+'">💡 คำแนะนำสำหรับผู้บริหาร</div><div class="strat-txt">'+n.rec+'</div></div>'
+    +'</div>';
+  });
+  narrHtml+='</div>';
+  document.getElementById('insNarr').innerHTML=narrHtml;
+}
+
+/* ===== CSV UPLOAD PARSER ===== */
+function parseCSV(text){
+  var lines=text.split('\n');
+  if(!lines.length)return null;
+  var headers=lines[0].split(',').map(function(h){return h.trim().replace(/^"|"$/g,'');});
+  var parsed=[],curTeam='',curObj='',curKr='';
+  var MONTHS=['Jan','Feb','Mar','Apr','May','June'];
+  var krMap={};
+
+  for(var i=1;i<lines.length;i++){
+    /* handle quoted fields */
+    var line=lines[i];
+    var fields=[],inQ=false,cur='';
+    for(var c=0;c<line.length;c++){
+      if(line[c]==='"')inQ=!inQ;
+      else if(line[c]===','&&!inQ){fields.push(cur.trim());cur='';}
+      else cur+=line[c];
+    }
+    fields.push(cur.trim());
+    if(fields.length<4)continue;
+
+    var team=fields[0]||'';var obj=fields[1]||'';var kr=fields[2]||'';
+    var month=fields[3]||'';var prog=parseFloat((fields[7]||'0').replace('%',''))||0;
+
+    if(team)curTeam=team;
+    if(obj)curObj=obj.replace(/\n/g,' ');
+    if(kr)curKr=kr.replace(/\n/g,' ').substring(0,100);
+
+    if(!curTeam||!curKr||!month||MONTHS.indexOf(month)===-1)continue;
+    var key=curTeam+'|'+curObj+'|'+curKr;
+    if(!krMap[key])krMap[key]={team:curTeam,obj:curObj,kr:curKr,progress:0,jan:0,feb:0,mar:0};
+    if(month==='Jan')krMap[key].jan=prog;
+    if(month==='Feb')krMap[key].feb=prog;
+    if(month==='Mar')krMap[key].mar=prog;
+    if(prog>krMap[key].progress)krMap[key].progress=prog;
+  }
+  return Object.values(krMap);
+}
+
+/* ===== POPULATE OBJECTIVE FILTER ===== */
+function populateObjFilter(){
+  var sel=document.getElementById('fObj');
+  if(!sel)return;
+  var cur=sel.value;
+  var t=getT(); /* current team filter */
+  /* collect unique objectives – scoped to selected team */
+  var seen={};var objs=[];
+  ALL_KRS.forEach(function(r){
+    if(r.obj&&!seen[r.obj]&&(t==='all'||r.team===t)){
+      seen[r.obj]=1;objs.push(r.obj);
+    }
+  });
+  objs.sort();
+  /* rebuild options */
+  sel.innerHTML='<option value="all">ทั้งหมด</option>';
+  objs.forEach(function(o){
+    var opt=document.createElement('option');
+    opt.value=o;
+    opt.textContent=o.length>55?o.substring(0,55)+'…':o;
+    sel.appendChild(opt);
+  });
+  /* restore previous selection only if still valid for this team */
+  if(cur&&cur!=='all'&&seen[cur])sel.value=cur;
+  else sel.value='all';
+}
+
+function loadCSVData(newData){
+  /* Replace ALL_KRS with new data */
+  while(ALL_KRS.length)ALL_KRS.pop();
+  newData.forEach(function(r){ALL_KRS.push(r);});
+  /* Rebuild team list */
+  while(ALL_TEAMS.length)ALL_TEAMS.pop();
+  var ts={};newData.forEach(function(r){ts[r.team]=1;});
+  Object.keys(ts).sort().forEach(function(t){ALL_TEAMS.push(t);});
+  populateObjFilter();
+  renderAll();
+  showUploadSuccess(newData.length);
+}
+
+function showUploadSuccess(count){
+  var el=document.getElementById('uploadMsg');
+  el.textContent='✨ โหลดข้อมูลล่าสุดเรียบร้อย! '+count+' KRs';
+  el.style.display='block';
+  setTimeout(function(){el.style.display='none';},4000);
+}
+
+/* ===== RENDER ALL ===== */
+/* ===== TREND ANALYSIS ===== */
+function trendOf(r){
+  /* determine trend direction from monthly data */
+  var pts=[];
+  if(r.jan>0)pts.push(r.jan);
+  if(r.feb>0)pts.push(r.feb);
+  if(r.mar>0)pts.push(r.mar);
+  if(pts.length<2)return{lbl:'ไม่มีข้อมูลเพียงพอ',cls:'trend-flat',arrow:'–'};
+  var diff=pts[pts.length-1]-pts[pts.length-2];
+  var allUp=true,allDn=true;
+  for(var i=1;i<pts.length;i++){if(pts[i]<=pts[i-1])allUp=false;if(pts[i]>=pts[i-1])allDn=false;}
+  if(allUp&&diff>5)return{lbl:'เพิ่มขึ้นต่อเนื่อง',cls:'trend-up',arrow:'↑↑'};
+  if(diff>1)return{lbl:'มีแนวโน้มเพิ่มขึ้น',cls:'trend-up',arrow:'↑'};
+  if(diff>=-1&&diff<=1)return{lbl:'ทรงตัว',cls:'trend-flat',arrow:'→'};
+  if(allDn)return{lbl:'ลดลงต่อเนื่อง',cls:'trend-down',arrow:'↓↓'};
+  return{lbl:'มีแนวโน้มลดลง',cls:'trend-down',arrow:'↓'};
+}
+
+function genStrategy(p,ep,trend,r){
+  var remaining=3; /* Apr–Jun */
+  var needed=Math.max(0,100-p);
+  var monthly=remaining>0?(needed/remaining).toFixed(1):'0';
+  var projected=parseFloat((p+parseFloat(monthly)*remaining).toFixed(1));
+  projected=Math.min(projected,100);
+
+  var base='';
+  if(p>=ep){
+    if(trend.arrow==='↑↑')base='ผลงานดีเยี่ยมและเร่งตัวขึ้น — รักษา momentum ต่อเนื่อง';
+    else if(trend.arrow==='↑')base='ผลงานอยู่บน pace — ดำเนินการตามแผน';
+    else if(trend.arrow==='→')base='อยู่บน pace แต่ทรงตัว — ระวังอย่าให้ชะลอ';
+    else base='อยู่บน pace แต่มีสัญญาณชะลอ — ตรวจสอบ blocker ด่วน';
+  } else if(p>=ep*0.5){
+    if(trend.arrow.indexOf('↑')>=0)base='มีแนวโน้มดีขึ้น แต่ยังต่ำกว่า pace — เร่ง execution';
+    else if(trend.arrow==='→')base='ทรงตัวในโซนเสี่ยง — ต้องหา quick win เพื่อดัน progress';
+    else base='ลดลงในโซนเสี่ยง — ต้องการ intervention ทันที';
+  } else {
+    if(trend.arrow.indexOf('↑')>=0)base='เริ่มฟื้นตัวแต่ยังล้าหลังมาก — เร่งให้ต่อเนื่องและพิจารณา reassess target';
+    else if(trend.arrow==='→')base='ค้างอยู่ที่จุดต่ำ — ต้องทบทวนแผนและ escalate ต่อผู้บริหาร';
+    else base='🚨 Critical: ล้าหลังและยังลดลง — ต้องการ war room ทันที';
+  }
+  return base+' (ต้องทำเฉลี่ย '+monthly+'% ต่อเดือนอีก '+remaining+' เดือน เพื่อให้ถึงเป้า)';
+}
+
+function renderTrendAnalysis(data){
+  var el=document.getElementById('trendAnalysis');
+  if(!el)return;
+  var m=getM(),ep=getEP(m);
+
+  /* group by status */
+  var groups={on_track:[],at_risk:[],behind:[]};
+  data.forEach(function(r){
+    var p=getProg(r,m);
+    if(p>=ep)groups.on_track.push(r);
+    else if(p>=ep*0.5)groups.at_risk.push(r);
+    else groups.behind.push(r);
+  });
+
+  function buildSection(title,hdCls,items,statusCls){
+    if(!items.length)return'';
+    /* group by team */
+    var byTeam={};var teamOrder=[];
+    items.forEach(function(r){
+      if(!byTeam[r.team]){byTeam[r.team]=[];teamOrder.push(r.team);}
+      byTeam[r.team].push(r);
+    });
+    /* sort teams by avg progress desc */
+    teamOrder.sort(function(a,b){
+      var pa=byTeam[a].reduce(function(s,r){return s+getProg(r,m);},0)/byTeam[a].length;
+      var pb=byTeam[b].reduce(function(s,r){return s+getProg(r,m);},0)/byTeam[b].length;
+      return pb-pa;
+    });
+
+    var html='<div class="ta-section">'
+      +'<div class="ta-section-hd '+hdCls+'">'+title+' <span style="opacity:.75;font-size:12px;font-weight:500">('+items.length+' KRs / '+teamOrder.length+' ทีม)</span></div>'
+      +'<div class="ta-body">';
+
+    teamOrder.forEach(function(team){
+      var krs=byTeam[team];
+      var teamAvgP=krs.reduce(function(s,r){return s+getProg(r,m);},0)/krs.length;
+      html+='<div class="ta-team">'
+           +'<div class="ta-team-hd">'
+           +'<span style="background:'+tc(team)+'22;color:'+tc(team)+';padding:2px 10px;border-radius:12px;font-size:12px">'+TEAM_ICONS[team]+' '+team+'</span>'
+           +'<span style="margin-left:auto;font-size:11.5px;color:#6b8aaa">เฉลี่ย <b style="color:'+pColor(teamAvgP)+'">'+teamAvgP.toFixed(1)+'%</b> ('+krs.length+' KRs)</span>'
+           +'</div>';
+
+      krs.sort(function(a,b){return getProg(b,m)-getProg(a,m);}).forEach(function(r){
+        var p=getProg(r,m);
+        var trend=trendOf(r);
+        var strat=genStrategy(p,ep,trend,r);
+        var krName=r.kr.length>80?r.kr.substring(0,80)+'…':r.kr;
+        var objShort=r.obj.length>55?r.obj.substring(0,55)+'…':r.obj;
+
+        /* monthly progress string */
+        var progStr='ม.ค. '+r.jan.toFixed(1)+'%';
+        if(r.feb>0)progStr+=' → ก.พ. '+r.feb.toFixed(1)+'%';
+        if(r.mar>0)progStr+=' → มี.ค. '+r.mar.toFixed(1)+'%';
+
+        html+='<div class="ta-kr">'
+             +'<div>'
+             +'<div class="ta-kr-name">'+krName+'</div>'
+             +'<div style="font-size:10.5px;color:#94a3b8;margin-bottom:5px">'+objShort+'</div>'
+             +'<div class="ta-kr-prog">'+progStr
+             +' <span class="ta-kr-trend '+trend.cls+'">'+trend.arrow+' '+trend.lbl+'</span></div>'
+             +'<div class="ta-strat">💡 '+strat+'</div>'
+             +'</div>'
+             +'<div class="ta-kr-right">'
+             +'<div class="ta-pct" style="color:'+pColor(p)+'">'+p.toFixed(1)+'%</div>'
+             +'<div class="ta-pill '+pillCls(p)+'">'+statusOf(p)+'</div>'
+             +'</div>'
+             +'</div>';
+      });
+      html+='</div>';
+    });
+    html+='</div></div>';
+    return html;
+  }
+
+  var html='';
+  html+=buildSection('🚀 On Track','ta-hd-on',groups.on_track,'p-g');
+  html+=buildSection('🚧 At Risk','ta-hd-at',groups.at_risk,'p-y');
+  html+=buildSection('👾 Behind','ta-hd-be',groups.behind,'p-r');
+  el.innerHTML=html||'<div style="color:#6b8aaa;text-align:center;padding:40px">ไม่พบข้อมูลสำหรับ filter ที่เลือก</div>';
+}
+
+function renderMonthlyLine(data){
+  dc('cMonthlyLine');
+  /* average progress per month across filtered data */
+  function monAvg(key){
+    if(!data.length)return null;
+    var vals=data.filter(function(r){return r[key]>0;});
+    if(!vals.length)return null;
+    return parseFloat((vals.reduce(function(a,r){return a+r[key];},0)/data.length).toFixed(1));
+  }
+  var janA=monAvg('jan'),febA=monAvg('feb'),marA=monAvg('mar');
+  var labels=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.'];
+  var actuals=[janA,febA,marA,null,null,null];
+  var pace=[16.7,33.3,50.0,66.7,83.3,100.0];
+  var ctx=document.getElementById('cMonthlyLine').getContext('2d');
+  charts['cMonthlyLine']=new Chart(ctx,{type:'line',data:{labels:labels,datasets:[
+    {label:'KPI Progress',data:actuals,
+     borderColor:'#1565c0',backgroundColor:'rgba(21,101,192,0.12)',
+     fill:true,tension:0.35,borderWidth:2.5,
+     pointRadius:5,pointBackgroundColor:'#1565c0',pointBorderColor:'#fff',pointBorderWidth:2,
+     spanGaps:false},
+    {label:'Expected Pace',data:pace,
+     borderColor:'#ef4444',borderDash:[6,4],backgroundColor:'transparent',
+     fill:false,tension:0,pointRadius:0,borderWidth:1.8,spanGaps:true}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:11},padding:12}}},
+    scales:{
+      y:{min:0,max:100,ticks:{callback:function(v){return v+'%';},stepSize:20},grid:{color:'#e8f0fb'}},
+      x:{grid:{color:'#f0f4fb'},ticks:{font:{size:11}}}
+    }
+  }});
+}
+
+function renderAll(){
+  populateObjFilter();
+  var data=getFiltered();
+  renderCommand(data);
+  renderKpis(data);
+  renderBarTeam(data);
+  renderDonut(data);
+  renderPB(data);
+  renderMonthlyLine(data);
+  renderHeatmap(data);
+  renderTable(data);
+  renderObjSummary(data);
+  renderKdGrid(data);
+  renderDelta();
+  renderGap();
+  renderTrendAnalysis(data);
+  renderInsights(data);
+}
+
+/* ===== COMMAND CENTER ===== */
+function startCmdClock(){
+  if(window._cmdClockId) return;
+  function tick(){
+    var d=new Date();
+    var hh=String(d.getHours()).padStart(2,'0');
+    var mm=String(d.getMinutes()).padStart(2,'0');
+    var ss=String(d.getSeconds()).padStart(2,'0');
+    var el=document.getElementById('cmdClock');
+    var elD=document.getElementById('cmdClockDate');
+    if(el) el.textContent=hh+':'+mm+':'+ss;
+    if(elD){
+      var dow=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][d.getDay()];
+      var mn=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][d.getMonth()];
+      elD.textContent=dow+' '+d.getDate()+' '+mn+' '+(d.getFullYear()+543);
+    }
+  }
+  tick();
+  window._cmdClockId=setInterval(tick,1000);
+}
+
+function renderCommand(data){
+  startCmdClock();
+  var elKpi=document.getElementById('cmdKpis');
+  if(!elKpi) return;
+  if(!data||!data.length){
+    elKpi.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px">ยังไม่มีข้อมูล</div>';
+    document.getElementById('cmdUnits').innerHTML='';
+    document.getElementById('cmdBrief').innerHTML='';
+    document.getElementById('cmdFin').innerHTML='';
+    return;
+  }
+  var ep=getEP();
+  function fmt(n,d){d=(d==null?1:d);return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);}
+  function safeN(v){return (typeof v==='number'&&!isNaN(v))?v:0;}
+
+  /* ---- aggregate per team ---- */
+  var teamMap={};
+  data.forEach(function(r){
+    var t=r.team||'Unknown';
+    if(!teamMap[t]) teamMap[t]={team:t,krs:[],sumJan:0,sumFeb:0,sumMar:0};
+    var g=teamMap[t];
+    g.krs.push(r);
+    g.sumJan+=safeN(r.jan); g.sumFeb+=safeN(r.feb); g.sumMar+=safeN(r.mar);
+  });
+  var teams=Object.keys(teamMap).sort();
+  teams.forEach(function(t){
+    var g=teamMap[t];var n=g.krs.length||1;
+    g.avgJan=g.sumJan/n; g.avgFeb=g.sumFeb/n; g.avgMar=g.sumMar/n;
+    g.avg=g.krs.reduce(function(a,r){return a+safeN(r.progress);},0)/n;
+    g.velocity=((g.avgFeb-g.avgJan)+(g.avgMar-g.avgFeb))/2;
+    g.status = g.avg>=ep?'g' : g.avg>=ep*0.5?'o':'r';
+  });
+
+  /* ---- overall ---- */
+  var totKR=data.length;
+  var onCount=0,atCount=0,beCount=0,sumProg=0;
+  data.forEach(function(r){
+    var p=safeN(r.progress);sumProg+=p;
+    if(p>=ep)onCount++; else if(p>=ep*0.5)atCount++; else beCount++;
+  });
+  var avgProg=totKR?sumProg/totKR:0;
+  var avgVelo=teams.length?teams.reduce(function(a,t){return a+teamMap[t].velocity;},0)/teams.length:0;
+  var rising=teams.filter(function(t){return teamMap[t].velocity>0;}).length;
+
+  /* ---- Mega KPIs ---- */
+  var healthCol=avgProg>=ep?'#10b981':avgProg>=ep*0.5?'#fb923c':'#ec4899';
+  var healthCls=avgProg>=ep?'g':avgProg>=ep*0.5?'o':'r';
+  var kpisHtml='';
+  kpisHtml+='<div class="cmd-kpi '+healthCls+'">'
+    +'<div class="cmd-kpi-ico">🎯</div>'
+    +'<div class="cmd-kpi-v" style="color:'+healthCol+'">'+fmt(avgProg)+'%</div>'
+    +'<div class="cmd-kpi-l">Portfolio Health</div>'
+    +'<div class="cmd-kpi-trend" style="color:'+healthCol+'">'+(avgProg>=ep?'▲ บนเป้า':avgProg>=ep*0.5?'≈ ใกล้เป้า':'▼ ต่ำกว่าเป้า')+' · EP '+fmt(ep,1)+'%</div>'
+    +'<div class="cmd-kpi-bar"><div class="cmd-kpi-bar-fill" style="width:'+Math.min(100,avgProg)+'%;background:'+healthCol+'"></div></div>'
+  +'</div>';
+  kpisHtml+='<div class="cmd-kpi p">'
+    +'<div class="cmd-kpi-ico">💼</div>'
+    +'<div class="cmd-kpi-v" style="color:#7c3aed">'+teams.length+'</div>'
+    +'<div class="cmd-kpi-l">Active Business Units</div>'
+    +'<div class="cmd-kpi-trend" style="color:#7c3aed">🟢 '+teams.filter(function(t){return teamMap[t].status==='g';}).length
+      +' · 🟠 '+teams.filter(function(t){return teamMap[t].status==='o';}).length
+      +' · 🔴 '+teams.filter(function(t){return teamMap[t].status==='r';}).length+'</div>'
+    +'<div class="cmd-kpi-bar"><div class="cmd-kpi-bar-fill" style="width:100%;background:linear-gradient(90deg,#8b5cf6,#06b6d4)"></div></div>'
+  +'</div>';
+  var alerts=atCount+beCount;
+  var alertCol=alerts>totKR*0.5?'#ec4899':alerts>totKR*0.3?'#fb923c':'#10b981';
+  kpisHtml+='<div class="cmd-kpi r">'
+    +'<div class="cmd-kpi-ico">🚨</div>'
+    +'<div class="cmd-kpi-v" style="color:'+alertCol+'">'+alerts+'</div>'
+    +'<div class="cmd-kpi-l">Critical Alerts</div>'
+    +'<div class="cmd-kpi-trend" style="color:'+alertCol+'">🚧 '+atCount+' At Risk · 👾 '+beCount+' Behind</div>'
+    +'<div class="cmd-kpi-bar"><div class="cmd-kpi-bar-fill" style="width:'+Math.min(100,totKR?(alerts/totKR)*100:0)+'%;background:'+alertCol+'"></div></div>'
+  +'</div>';
+  var velCol=avgVelo>=0?'#10b981':'#ec4899';
+  kpisHtml+='<div class="cmd-kpi g">'
+    +'<div class="cmd-kpi-ico">⚡</div>'
+    +'<div class="cmd-kpi-v" style="color:'+velCol+'">'+(avgVelo>=0?'+':'')+fmt(avgVelo)+' pp</div>'
+    +'<div class="cmd-kpi-l">Growth Velocity (MoM)</div>'
+    +'<div class="cmd-kpi-trend" style="color:'+velCol+'">🚀 '+rising+'/'+teams.length+' ทีมกำลังเร่ง</div>'
+    +'<div class="cmd-kpi-bar"><div class="cmd-kpi-bar-fill" style="width:'+Math.min(100,Math.abs(avgVelo)*6)+'%;background:'+velCol+'"></div></div>'
+  +'</div>';
+  elKpi.innerHTML=kpisHtml;
+
+  /* ---- Business unit tiles ---- */
+  var unitsHtml='';
+  teams.slice().sort(function(a,b){return teamMap[b].avg-teamMap[a].avg;}).forEach(function(t){
+    var g=teamMap[t];
+    var dotCls=g.status;
+    var arrow=g.velocity>=0?'▲':'▼';
+    var arrCol=g.velocity>=0?'#059669':'#be185d';
+    var valCol=dotCls==='g'?'#10b981':dotCls==='o'?'#fb923c':'#ec4899';
+    var barCol=dotCls==='g'?'linear-gradient(90deg,#10b981,#22d3ee)':dotCls==='o'?'linear-gradient(90deg,#fb923c,#ec4899)':'linear-gradient(90deg,#ef4444,#ec4899)';
+    unitsHtml+='<div class="cmd-unit '+dotCls+'" onclick="cmdDrillTeam(\''+t.replace(/\'/g,"\\'")+'\')">'
+      +'<div class="cmd-unit-head">'
+        +'<span class="cmd-unit-ico">'+(TEAM_ICONS[t]||'🎯')+'</span>'
+        +'<span class="cmd-unit-n">'+t+'</span>'
+        +'<span class="cmd-unit-dot '+dotCls+'"></span>'
+      +'</div>'
+      +'<div class="cmd-unit-v" style="color:'+valCol+'">'+fmt(g.avg)+'%</div>'
+      +'<div class="cmd-unit-meta"><span>'+g.krs.length+' KRs</span><span style="color:'+arrCol+';font-weight:700">'+arrow+' '+(g.velocity>=0?'+':'')+fmt(g.velocity)+' pp</span></div>'
+      +'<div class="cmd-unit-bar"><div class="cmd-unit-bar-fill" style="width:'+Math.min(100,g.avg)+'%;background:'+barCol+'"></div></div>'
+    +'</div>';
+  });
+  document.getElementById('cmdUnits').innerHTML=unitsHtml;
+  var tagEl=document.getElementById('cmdUnitsTag');
+  if(tagEl) tagEl.textContent=teams.length+' ONLINE';
+
+  /* ---- Priority Brief ---- */
+  var teamsByVal=teams.slice().sort(function(a,b){return teamMap[b].avg-teamMap[a].avg;});
+  var best=teamsByVal[0], worst=teamsByVal[teamsByVal.length-1];
+  var biggestRise=teams.slice().sort(function(a,b){return teamMap[b].velocity-teamMap[a].velocity;})[0];
+  var biggestFall=teams.slice().sort(function(a,b){return teamMap[a].velocity-teamMap[b].velocity;})[0];
+  /* biggest gap KR */
+  var gapRows=[];
+  data.forEach(function(r){
+    var t2=safeN(r.mar_t)||safeN(r.feb_t)||safeN(r.jan_t);
+    var tot=safeN(r.mar_total)||safeN(r.feb_total)||safeN(r.jan_total);
+    if(!t2) return;
+    var gap=t2-tot; if(gap<=0) return;
+    gapRows.push({kr:r.kr,team:r.team,gapPct:(gap/t2)*100});
+  });
+  gapRows.sort(function(a,b){return b.gapPct-a.gapPct;});
+  var topGap=gapRows[0];
+
+  var briefHtml='';
+  if(best){
+    briefHtml+='<div class="cmd-brief-it g">'
+      +'<div class="cmd-brief-t">🏆 TOP PERFORMER</div>'
+      +'<div class="cmd-brief-h">'+(TEAM_ICONS[best]||'')+' '+best+' ทำได้ <b>'+fmt(teamMap[best].avg)+'%</b></div>'
+      +'<div class="cmd-brief-s">รักษาโมเมนตัมและพิจารณายก stretch goal สำหรับ Q2</div>'
+    +'</div>';
+  }
+  if(worst && worst!==best){
+    briefHtml+='<div class="cmd-brief-it r">'
+      +'<div class="cmd-brief-t">🚨 URGENT INTERVENTION</div>'
+      +'<div class="cmd-brief-h">'+(TEAM_ICONS[worst]||'')+' '+worst+' ต่ำสุดในพอร์ตที่ <b>'+fmt(teamMap[worst].avg)+'%</b></div>'
+      +'<div class="cmd-brief-s">เสนอนัดรีวิว blocker และจัดสรรทรัพยากรเพิ่มภายในสัปดาห์นี้</div>'
+    +'</div>';
+  }
+  if(biggestRise && teamMap[biggestRise].velocity>0){
+    briefHtml+='<div class="cmd-brief-it">'
+      +'<div class="cmd-brief-t">🚀 FASTEST MOMENTUM</div>'
+      +'<div class="cmd-brief-h">'+(TEAM_ICONS[biggestRise]||'')+' '+biggestRise+' เร่ง <b>+'+fmt(teamMap[biggestRise].velocity)+' pp/เดือน</b></div>'
+      +'<div class="cmd-brief-s">ขยาย playbook ไปยังทีมที่ชะลอเพื่อยกผลรวม</div>'
+    +'</div>';
+  }
+  if(biggestFall && teamMap[biggestFall].velocity<0){
+    briefHtml+='<div class="cmd-brief-it o">'
+      +'<div class="cmd-brief-t">⚠️ VELOCITY WARNING</div>'
+      +'<div class="cmd-brief-h">'+(TEAM_ICONS[biggestFall]||'')+' '+biggestFall+' ชะลอ <b>'+fmt(teamMap[biggestFall].velocity)+' pp/เดือน</b></div>'
+      +'<div class="cmd-brief-s">ตรวจสาเหตุก่อนเข้าครึ่งปีหลัง — อาจมี blocker ใต้พรม</div>'
+    +'</div>';
+  }
+  if(topGap){
+    briefHtml+='<div class="cmd-brief-it o">'
+      +'<div class="cmd-brief-t">🎯 BIGGEST TARGET MISS</div>'
+      +'<div class="cmd-brief-h">'+(TEAM_ICONS[topGap.team]||'')+' '+topGap.team+' พลาดเป้า <b>'+fmt(topGap.gapPct)+'%</b></div>'
+      +'<div class="cmd-brief-s">"'+topGap.kr.substring(0,70)+(topGap.kr.length>70?'…':'')+'"</div>'
+    +'</div>';
+  }
+  document.getElementById('cmdBrief').innerHTML=briefHtml||'<div style="color:#94a3b8;text-align:center;padding:20px">ไม่มี priority item</div>';
+
+  /* ---- Fintech row ---- */
+  var pulseGrad = avgProg>=ep?'linear-gradient(90deg,#10b981,#22d3ee)' : avgProg>=ep*0.5?'linear-gradient(90deg,#fb923c,#ec4899)' : 'linear-gradient(90deg,#ef4444,#ec4899)';
+  var finHtml='';
+  finHtml+='<div class="cmd-fin-c p">'
+    +'<div class="cmd-fin-t">📊 Portfolio Pulse</div>'
+    +'<div class="cmd-fin-v" style="color:'+healthCol+'">'+fmt(avgProg)+'%</div>'
+    +'<div class="cmd-fin-sub">ค่าเฉลี่ย Progress รวม '+totKR+' KR เทียบ Expected Pace <b>'+fmt(ep,1)+'%</b> ณ สิ้น Q1</div>'
+    +'<div class="cmd-fin-meter"><div class="cmd-fin-meter-f" style="width:'+Math.min(100,avgProg)+'%;background:'+pulseGrad+'"></div></div>'
+  +'</div>';
+  var riskPct=totKR?(beCount/totKR)*100:0;
+  var riskCol = riskPct<10?'#10b981':riskPct<25?'#fb923c':'#ec4899';
+  finHtml+='<div class="cmd-fin-c k">'
+    +'<div class="cmd-fin-t">🛡️ Risk Register</div>'
+    +'<div class="cmd-fin-v" style="color:'+riskCol+'">'+beCount+' <span style="font-size:14px;color:#9ca3af;font-weight:600">/ '+totKR+'</span></div>'
+    +'<div class="cmd-fin-sub">KR ต่ำกว่า '+fmt(ep*0.5,1)+'% · คิดเป็น <b>'+fmt(riskPct)+'%</b> ของพอร์ต</div>'
+    +'<div class="cmd-fin-meter"><div class="cmd-fin-meter-f" style="width:'+Math.min(100,riskPct*2)+'%;background:linear-gradient(90deg,#ef4444,#ec4899)"></div></div>'
+  +'</div>';
+  var momPct=teams.length?(rising/teams.length)*100:0;
+  var momCol = momPct>=60?'#10b981':momPct>=40?'#fb923c':'#ec4899';
+  finHtml+='<div class="cmd-fin-c c">'
+    +'<div class="cmd-fin-t">📈 Momentum Index</div>'
+    +'<div class="cmd-fin-v" style="color:'+momCol+'">'+fmt(momPct,0)+'%</div>'
+    +'<div class="cmd-fin-sub"><b>'+rising+'</b> จาก '+teams.length+' ทีม MoM เป็นบวก · โดยรวม <b>'+(avgVelo>=0?'+':'')+fmt(avgVelo)+' pp</b>/เดือน</div>'
+    +'<div class="cmd-fin-meter"><div class="cmd-fin-meter-f" style="width:'+Math.min(100,momPct)+'%;background:linear-gradient(90deg,#06b6d4,#8b5cf6)"></div></div>'
+  +'</div>';
+  document.getElementById('cmdFin').innerHTML=finHtml;
+
+  /* ---- Footer stats ---- */
+  var sT=document.getElementById('cmdStatTeams'); if(sT) sT.textContent=teams.length;
+  var sK=document.getElementById('cmdStatKrs'); if(sK) sK.textContent=totKR;
+  var sS=document.getElementById('cmdStatSync');
+  var lu=document.getElementById('lastUpdated');
+  if(sS) sS.textContent=(lu&&lu.textContent&&lu.textContent.trim())?lu.textContent.trim():'เพิ่งอัปเดต';
+}
+
+/* Drill-down helper: click a unit tile → filter team + jump to Overview */
+function cmdDrillTeam(t){
+  var sel=document.getElementById('fTeam');
+  if(sel){ sel.value=t; }
+  var navs=document.querySelectorAll('.nav-it');
+  switchTab('overview',navs[1]);
+  applyFilters('team');
+}
+function applyFilters(src){
+  /* if team changed, reset objective dropdown to match that team */
+  if(src==='team'){
+    document.getElementById('fObj').value='all';
+    populateObjFilter();
+  }
+  renderAll();
+}
+
+/* ===== TAB ===== */
+function switchTab(id,el){
+  document.querySelectorAll('.tab-ct').forEach(function(e){e.classList.remove('active');});
+  document.querySelectorAll('.nav-it').forEach(function(e){e.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  var map={'cmd':'Command Center','overview':'Overview','objectives':'Objectives','kr-detail':'KR Details','trend':'Trend','insights':'Insights','upload':'อัปเดตข้อมูล'};
+  var ico={'cmd':'🛰️','overview':'📊','objectives':'🏆','kr-detail':'🎯','trend':'📈','insights':'🧠','upload':'📂'};
+  document.getElementById('ptitle').textContent=(ico[id]||'📊')+' KR Dashboard – '+(map[id]||id);
+}
+
+/* ===== UPLOAD INIT ===== */
+function initUpload(){
+  var zone=document.getElementById('dropZone');
+  var inp=document.getElementById('csvInput');
+  zone.addEventListener('click',function(){inp.click();});
+  zone.addEventListener('dragover',function(e){e.preventDefault();zone.classList.add('dz-hover');});
+  zone.addEventListener('dragleave',function(){zone.classList.remove('dz-hover');});
+  zone.addEventListener('drop',function(e){
+    e.preventDefault();zone.classList.remove('dz-hover');
+    var file=e.dataTransfer.files[0];
+    if(file)readFile(file);
+  });
+  inp.addEventListener('change',function(){
+    if(inp.files[0])readFile(inp.files[0]);
+  });
+}
+function readFile(file){
+  document.getElementById('uploadFileName').textContent='กำลังอ่าน: '+file.name;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var data=parseCSV(e.target.result);
+    if(data&&data.length>0){
+      document.getElementById('uploadPreview').textContent='พบ '+data.length+' KRs จากไฟล์ '+file.name;
+      document.getElementById('uploadPreview').style.display='block';
+      loadCSVData(data);
+      switchTab('overview',document.querySelector('.nav-it'));
+    }else{
+      document.getElementById('uploadPreview').textContent='ไม่พบข้อมูล กรุณาตรวจสอบ format ของไฟล์ (ต้องมีคอลัมน์ Team, Objective, KR, Month, Progress)';
+      document.getElementById('uploadPreview').style.display='block';
+    }
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+
+
+
+/* ===== HARDCODED GOOGLE SHEETS FETCH ===== */
+var SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1rz3zsbHRAxqn_B_HeHrpPbDuHatJzvzfmmFFVWmaUFY/export?format=csv&gid=0';
+var sheetLoaded = false;
+
+function fetchSheet(isManual){
+  var btn = document.getElementById('refreshBtn');
+  var bar = document.getElementById('refreshBar');
+  if(btn){ btn.disabled=true; btn.textContent='⏳ กำลังโหลด…'; }
+  if(bar){ bar.style.display='block'; }
+
+  fetch(SHEET_CSV_URL)
+    .then(function(res){
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      return res.text();
+    })
+    .then(function(text){
+      var data = parseCSV(text);
+      if(data && data.length > 0){
+        loadCSVData(data);
+        sheetLoaded = true;
+        var now = new Date();
+        var hh = now.getHours().toString().padStart(2,'0');
+        var mm = now.getMinutes().toString().padStart(2,'0');
+        var ts = hh+':'+mm;
+        if(btn){ btn.disabled=false; btn.textContent='🔄 Refresh'; }
+        if(bar){ bar.style.display='none'; }
+        document.getElementById('lastUpdated').textContent = 'อัปเดตล่าสุด '+ts;
+        document.getElementById('lastUpdated').style.display='inline-block';
+        if(isManual){
+          showToast('เย้! ข้อมูลล่าสุดมาแล้วนะ ✨ ('+data.length+' KRs)');
+        }
+      } else {
+        throw new Error('ไม่พบข้อมูลใน Sheet');
+      }
+    })
+    .catch(function(e){
+      if(btn){ btn.disabled=false; btn.textContent='🔄 Refresh'; }
+      if(bar){ bar.style.display='none'; }
+      showToast('โอ๊ะ! โหลดข้อมูลไม่สำเร็จ 😢 ลองอีกครั้งนะ ('+e.message+')','err');
+      /* fall back to embedded data if first load */
+      if(!sheetLoaded){ renderAll(); sheetLoaded=true; }
+    });
+}
+
+function showToast(msg, type){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast '+(type==='err'?'toast-err':'toast-ok');
+  t.style.display='block';
+  setTimeout(function(){ t.style.display='none'; },4000);
+}
+
+/* ── DARK MODE ── */
+var darkOn = false;
+function toggleDark(){
+  darkOn = !darkOn;
+  document.body.classList.toggle('dark', darkOn);
+  document.getElementById('dmBtn').textContent = darkOn ? '☀️' : '🌙';
+  /* update chart text colors */
+  var textColor = darkOn ? '#cbd5e1' : '#1a2a3a';
+  var gridColor = darkOn ? '#334155' : '#e8f0fb';
+  Chart.defaults.color = textColor;
+  Chart.defaults.borderColor = gridColor;
+  renderAll();
+}
+
+/* ── EXPORT PNG ── */
+function exportPNG(){
+  var btn = document.getElementById('exportBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลัง Export…';
+  var activeTab = document.querySelector('.tab-ct.active');
+  var tabName = document.getElementById('ptitle').textContent.replace(/[^ก-๙a-zA-Z0-9]/g,'_').substring(0,30);
+  var bg = darkOn ? '#0f172a' : '#eef3fb';
+  html2canvas(activeTab, {
+    scale: 2,
+    useCORS: true,
+    backgroundColor: bg,
+    logging: false
+  }).then(function(canvas){
+    var link = document.createElement('a');
+    var d = new Date();
+    var ds = d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0')+'-'+d.getDate().toString().padStart(2,'0');
+    link.download = 'KR_Dashboard_'+tabName+'_'+ds+'.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    btn.disabled = false;
+    btn.textContent = '📸 Export PNG';
+    showToast('เจ๋งมาก! Export ภาพเรียบร้อย 📸✨');
+  }).catch(function(e){
+    btn.disabled = false;
+    btn.textContent = '📸 Export PNG';
+    showToast('อุ๊ปส์! Export ไม่สำเร็จ 😵 ('+e.message+')','err');
+  });
+}
+
+window.onload = function(){
+  initUpload();
+  fetchSheet(false);   /* auto-fetch on load */
+};
+
+</script>
+</body>
+</html>
